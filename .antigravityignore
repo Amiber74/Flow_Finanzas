@@ -1,0 +1,33 @@
+# Dependencias y builds
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# Lockfiles y logs
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+*.log
+
+# Datos locales y backups
+backend/data/*.json
+backend/data/*.tmp
+bkp/
+
+# Binarios, medios y archivos comprimidos
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.ico
+*.pdf
+*.zip
+*.tar.gz
+
+# Control de versiones e IDE
+.git/
+.vscode/
+.idea/
