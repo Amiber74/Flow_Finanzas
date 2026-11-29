@@ -131,7 +131,7 @@
 - **Variables de Entorno (.env) requeridas:** `AUTH_ADMIN_USERNAME` (`admin`), `AUTH_ADMIN_INITIAL_PASSWORD` (obligatoria cuando la colección de usuarios está vacía), `AUTH_TOKEN_TTL_HOURS` (`12`) y opcional `JWT_SECRET`.
 - **Features que se completaron:**
   - **Backend (`backend/src/`):** `CryptoService.deriveSubkey`, `AuthModule` (`JsonUserRepository`, `TokenService`, `AuthService`, `AuthGuard` global vía `APP_GUARD`, `AuthController`, `@Public()` en `/health` y rutas de login), `Authorization` en CORS/Bearer Auth en Swagger, y actualización de `render.yaml`, `.env.example`, `backend/.env` local y `finanzas-flow.e2e.spec.ts`.
-  - **Frontend (`frontend/src/`):** `auth.service.ts`, `auth.store.ts`, manejo de `Bearer` token y `401` en `api.ts`, `LoginView.vue`, `ChangePasswordModal.vue`, banner y acciones en `AppShell.vue`, e integración raíz en `App.vue`.
+  - **Frontend (`frontend/src/` y `frontend/public/`):** `auth.service.ts`, `auth.store.ts`, manejo de `Bearer` token y `401` en `api.ts`, `LoginView.vue`, `ChangePasswordModal.vue`, banner y acciones en `AppShell.vue`, integración raíz en `App.vue`, más manifiesto PWA (`manifest.webmanifest`), `favicon.svg`, `apple-touch-icon.png` e íconos PNG (`192x192`, `512x512` y `512x512 maskable`) enlazados en `index.html`.
 - **Bugs que fueron encontrados por dev-tester:**
   - Ninguno. Verificación completa tras la Fase 5:
     - Backend (`npm.cmd test`): `6/6` suites y `35/35` tests en verde (`auth.service.spec.ts`, `postgres-storage.service.spec.ts`, `finanzas-flow.e2e.spec.ts`, `crypto.service.spec.ts`, `health.controller.spec.ts`, `money-date.utils.spec.ts`).
