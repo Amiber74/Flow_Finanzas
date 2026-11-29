@@ -153,174 +153,177 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-    @click.self="emit('close')"
-  >
+  <Teleport to="body">
     <div
-      class="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl"
-      role="dialog"
-      aria-modal="true"
+      v-if="open"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      @click.self="emit('close')"
     >
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">
-            {{ rule ? `Separar: ${rule.name}` : 'Separar / Dolarizar Ahorro' }}
-          </h2>
-          <p class="text-xs text-slate-500">
-            Descuenta de tu Saldo Libre Real y acredita en tu cuenta de ahorro o inversión.
-          </p>
-        </div>
-        <button
-          type="button"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-          @click="emit('close')"
-        >
-          <AppIcon name="close" :size="20" />
-        </button>
-      </div>
-
-      <form class="space-y-3.5" @submit.prevent="submit">
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-700">
-            Cuenta origen (operativa)
-          </label>
-          <select
-            v-model="sourceAccountId"
-            required
-            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+      <div
+        class="ff-modal-panel pb-safe w-full max-w-md rounded-t-2xl p-5 sm:rounded-2xl"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-slate-50">
+              {{ rule ? `Separar: ${rule.name}` : 'Separar / Dolarizar Ahorro' }}
+            </h2>
+            <p class="text-xs text-slate-400">
+              Descuenta de tu Saldo Libre Real y acredita en tu cuenta de ahorro o inversión.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-100"
+            @click="emit('close')"
           >
-            <option value="">Seleccionar cuenta origen...</option>
-            <option v-for="acc in eligibleSources" :key="acc.id" :value="acc.id">
-              {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
-            </option>
-          </select>
+            <AppIcon name="close" :size="20" />
+          </button>
         </div>
 
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-700">
-            Cuenta ahorro / inversión destino (SAVINGS)
-          </label>
-          <select
-            v-model="targetSavingsAccountId"
-            :disabled="Boolean(rule)"
-            required
-            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
-          >
-            <option value="">Seleccionar cuenta de ahorro...</option>
-            <option
-              v-for="acc in store.savingsAccounts"
-              :key="acc.id"
-              :value="acc.id"
+        <form class="space-y-3.5" @submit.prevent="submit">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
+              Cuenta origen (operativa)
+            </label>
+            <select
+              v-model="sourceAccountId"
+              required
+              class="ff-input w-full px-3 py-2 text-sm"
             >
-              {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
-            </option>
-          </select>
-        </div>
+              <option value="">Seleccionar cuenta origen...</option>
+              <option v-for="acc in eligibleSources" :key="acc.id" :value="acc.id">
+                {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
+              </option>
+            </select>
+          </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">
-              Monto a separar ({{ sourceAccount?.currency ?? 'ARS' }})
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
+              Cuenta ahorro / inversión destino (SAVINGS)
             </label>
-            <input
-              v-model.number="amount"
-              type="number"
-              step="0.01"
-              min="0.01"
+            <select
+              v-model="targetSavingsAccountId"
+              :disabled="Boolean(rule)"
               required
-              placeholder="0,00"
-              class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
-              @input="recomputeTargetFromRate"
-            />
+              class="ff-input w-full px-3 py-2 text-sm"
+            >
+              <option value="">Seleccionar cuenta de ahorro...</option>
+              <option
+                v-for="acc in store.savingsAccounts"
+                :key="acc.id"
+                :value="acc.id"
+              >
+                {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
+              </option>
+            </select>
           </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">
-              Fecha
-            </label>
-            <input
-              v-model="executedAt"
-              type="date"
-              required
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            />
-          </div>
-        </div>
 
-        <!-- Conversión / Dolarización en vivo -->
-        <div
-          v-if="isCrossCurrency && sourceAccount && targetAccount"
-          class="space-y-2.5 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-blue-900">
-              Dolarización ({{ sourceAccount.currency }} → {{ targetAccount.currency }})
-            </span>
-            <span class="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">
-              Conversión directa
-            </span>
-          </div>
-          <p class="text-[11px] text-blue-800">
-            Ingresá la cotización o el monto exacto acreditado en {{ targetAccount.currency }}.
-          </p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="mb-1 block text-[11px] font-semibold text-blue-900">
-                Tipo de cambio (ARS / USD)
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
+                Monto a separar ({{ sourceAccount?.currency ?? 'ARS' }})
               </label>
               <input
-                v-model.number="exchangeRate"
-                type="number"
-                step="0.0001"
-                min="0.0001"
-                class="tabular-nums w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-bold"
-                @input="recomputeTargetFromRate"
-              />
-            </div>
-            <div>
-              <label class="mb-1 block text-[11px] font-semibold text-blue-900">
-                Acredita en {{ targetAccount.currency }}
-              </label>
-              <input
-                v-model.number="targetAmount"
+                v-model.number="amount"
                 type="number"
                 step="0.01"
                 min="0.01"
-                class="tabular-nums w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-sm font-bold text-[var(--color-usd)]"
-                @input="recomputeRateFromTarget"
+                required
+                placeholder="0,00"
+                class="ff-input tabular-nums w-full px-3 py-2 text-sm font-bold"
+                @input="recomputeTargetFromRate"
+              />
+            </div>
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
+                Fecha
+              </label>
+              <input
+                v-model="executedAt"
+                type="date"
+                required
+                class="ff-input w-full px-3 py-2 text-sm"
               />
             </div>
           </div>
-        </div>
 
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-700">
-            Nota (opcional)
-          </label>
-          <input
-            v-model="description"
-            type="text"
-            maxlength="140"
-            placeholder="Ej. Compra MEP ahorro mensual"
-            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-          />
-        </div>
+          <!-- Conversión / Dolarización en vivo -->
+          <div
+            v-if="isCrossCurrency && sourceAccount && targetAccount"
+            class="space-y-2.5 rounded-xl border border-sky-500/35 bg-sky-500/10 p-3.5"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-300">
+                Dolarización ({{ sourceAccount.currency }} → {{ targetAccount.currency }})
+              </span>
+              <span class="rounded bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-200">
+                Conversión directa
+              </span>
+            </div>
+            <p class="text-[11px] text-sky-200/80">
+              Ingresá la cotización o el monto exacto acreditado en {{ targetAccount.currency }}.
+            </p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="min-w-0">
+                <label class="mb-1 block text-[11px] font-semibold text-sky-200">
+                  Tipo de cambio (ARS / USD)
+                </label>
+                <input
+                  v-model.number="exchangeRate"
+                  type="number"
+                  step="0.0001"
+                  min="0.0001"
+                  class="ff-input tabular-nums w-full px-3 py-2 text-sm font-bold"
+                  @input="recomputeTargetFromRate"
+                />
+              </div>
+              <div class="min-w-0">
+                <label class="mb-1 block text-[11px] font-semibold text-sky-200">
+                  Acredita en {{ targetAccount.currency }}
+                </label>
+                <input
+                  v-model.number="targetAmount"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  class="ff-input tabular-nums w-full px-3 py-2 text-sm font-bold text-sky-400"
+                  @input="recomputeRateFromTarget"
+                />
+              </div>
+            </div>
+          </div>
 
-        <button
-          type="submit"
-          :disabled="!canSubmit || store.busyAction"
-          class="w-full rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
-        >
-          {{
-            store.busyAction
-              ? 'Procesando...'
-              : isCrossCurrency
-                ? 'Dolarizar y Separar Ahorro'
-                : 'Confirmar Separación de Ahorro'
-          }}
-        </button>
-      </form>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
+              Nota (opcional)
+            </label>
+            <input
+              v-model="description"
+              type="text"
+              maxlength="140"
+              placeholder="Ej. Compra MEP ahorro mensual"
+              class="ff-input w-full px-3 py-2 text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            :disabled="!canSubmit || store.busyAction"
+            class="w-full px-4 py-2.5 text-sm disabled:opacity-50"
+            :class="isCrossCurrency ? 'ff-btn-usd' : 'ff-btn-primary'"
+          >
+            {{
+              store.busyAction
+                ? 'Procesando...'
+                : isCrossCurrency
+                  ? 'Dolarizar y Separar Ahorro'
+                  : 'Confirmar Separación de Ahorro'
+            }}
+          </button>
+        </form>
+      </div>
     </div>
-  </div>
+  </Teleport>
 </template>

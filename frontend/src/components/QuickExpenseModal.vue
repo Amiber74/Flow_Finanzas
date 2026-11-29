@@ -118,29 +118,30 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="store.quickExpenseModalOpen"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-    @click.self="store.quickExpenseModalOpen = false"
-  >
+  <Teleport to="body">
     <div
-      class="w-full max-w-lg rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl"
+      v-if="store.quickExpenseModalOpen"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      @click.self="store.quickExpenseModalOpen = false"
+    >
+    <div
+      class="ff-modal-panel pb-safe w-full max-w-lg rounded-t-2xl p-5 sm:rounded-2xl"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-expense-title"
     >
       <div class="mb-4 flex items-center justify-between">
         <div>
-          <h2 id="quick-expense-title" class="text-lg font-bold text-slate-900">
+          <h2 id="quick-expense-title" class="text-lg font-bold text-slate-50">
             Gasto Rápido
           </h2>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-400">
             1. Monto · 2. Categoría · 3. Cuenta o Tarjeta
           </p>
         </div>
         <button
           type="button"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-100"
           aria-label="Cerrar"
           @click="store.quickExpenseModalOpen = false"
         >
@@ -151,7 +152,7 @@ async function submit(): Promise<void> {
       <form class="space-y-4" @submit.prevent="submit">
         <!-- 1. Monto y Moneda -->
         <div class="flex gap-2">
-          <div class="flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div class="flex rounded-xl border border-white/10 bg-[#0d1424] p-1">
             <button
               v-for="cur in (['ARS', 'USD'] as const)"
               :key="cur"
@@ -160,9 +161,9 @@ async function submit(): Promise<void> {
               :class="
                 currency === cur
                   ? cur === 'ARS'
-                    ? 'bg-[var(--color-primary)] text-white shadow-xs'
-                    : 'bg-[var(--color-usd)] text-white shadow-xs'
-                  : 'text-slate-600'
+                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-fg)] shadow-xs'
+                    : 'bg-[var(--color-usd-solid)] text-white shadow-xs'
+                  : 'text-slate-400 hover:text-slate-200'
               "
               @click="currency = cur"
             >
@@ -177,7 +178,7 @@ async function submit(): Promise<void> {
             min="0.01"
             required
             placeholder="0,00"
-            class="tabular-nums min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-xl font-bold text-slate-900 outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-teal-500/20"
+            class="ff-input tabular-nums min-w-0 flex-1 px-4 py-2.5 text-xl font-bold text-slate-50"
             autofocus
           />
         </div>
@@ -190,9 +191,9 @@ async function submit(): Promise<void> {
           label="Categoría"
         />
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               Nota (opcional)
             </label>
             <input
@@ -200,32 +201,32 @@ async function submit(): Promise<void> {
               type="text"
               maxlength="140"
               placeholder="Ej. Café / Compra"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]"
+              class="ff-input w-full px-3 py-2 text-sm"
             />
           </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">
+          <div class="min-w-0">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               Fecha
             </label>
             <input
               v-model="occurredAt"
               type="date"
               required
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]"
+              class="ff-input w-full px-3 py-2 text-sm"
             />
           </div>
         </div>
 
         <!-- 3. Medio de pago -->
         <div>
-          <div class="mb-2 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+          <div class="mb-2 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#0d1424] p-1">
             <button
               type="button"
               class="rounded-lg py-2 text-xs font-semibold transition"
               :class="
                 paymentMethod === 'ACCOUNT'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600'
+                  ? 'bg-[#172033] text-slate-50 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-200'
               "
               @click="paymentMethod = 'ACCOUNT'"
             >
@@ -236,8 +237,8 @@ async function submit(): Promise<void> {
               class="rounded-lg py-2 text-xs font-semibold transition"
               :class="
                 paymentMethod === 'CREDIT_CARD'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600'
+                  ? 'bg-[#172033] text-slate-50 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-200'
               "
               @click="paymentMethod = 'CREDIT_CARD'"
             >
@@ -248,7 +249,7 @@ async function submit(): Promise<void> {
           <div v-if="paymentMethod === 'ACCOUNT'" class="space-y-1.5">
             <div
               v-if="matchingAccounts.length === 0"
-              class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800"
+              class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200"
             >
               No tienes cuentas operativas en {{ currency }}. Crea una en la pestaña Cuentas.
             </div>
@@ -260,13 +261,13 @@ async function submit(): Promise<void> {
                 class="flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition"
                 :class="
                   selectedAccountId === acc.id
-                    ? 'border-[var(--color-primary)] bg-teal-50/70 ring-1 ring-[var(--color-primary)]'
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-emerald-500/60 bg-emerald-500/15 ring-1 ring-emerald-500/40'
+                    : 'border-white/10 bg-[#0d1424] hover:border-white/20 hover:bg-[#172033]'
                 "
                 @click="selectedAccountId = acc.id"
               >
-                <span class="font-semibold text-slate-800">{{ acc.name }}</span>
-                <span class="tabular-nums text-slate-500">
+                <span class="font-semibold text-slate-100">{{ acc.name }}</span>
+                <span class="tabular-nums text-slate-400">
                   {{ formatMoney(acc.balance, acc.currency) }}
                 </span>
               </button>
@@ -276,7 +277,7 @@ async function submit(): Promise<void> {
           <div v-else class="space-y-2">
             <div
               v-if="store.creditCards.length === 0"
-              class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800"
+              class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200"
             >
               No tienes tarjetas cargadas. Agrégalas en la pestaña Tarjetas.
             </div>
@@ -288,30 +289,30 @@ async function submit(): Promise<void> {
                 class="flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition"
                 :class="
                   selectedCardId === card.id
-                    ? 'border-[var(--color-primary)] bg-teal-50/70 ring-1 ring-[var(--color-primary)]'
-                    : 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-emerald-500/60 bg-emerald-500/15 ring-1 ring-emerald-500/40'
+                    : 'border-white/10 bg-[#0d1424] hover:border-white/20 hover:bg-[#172033]'
                 "
                 @click="selectedCardId = card.id"
               >
-                <span class="font-semibold text-slate-800">{{ card.name }}</span>
-                <span class="text-slate-500">Cierra día {{ card.closingDay }}</span>
+                <span class="font-semibold text-slate-100">{{ card.name }}</span>
+                <span class="text-slate-400">Cierra día {{ card.closingDay }}</span>
               </button>
             </div>
 
             <div
               v-if="preview"
-              class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+              class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0d1424] px-3 py-2 text-xs"
             >
-              <span class="text-slate-600">
+              <span class="text-slate-400">
                 Entra en resumen:
-                <strong class="text-slate-900">
+                <strong class="text-slate-100">
                   {{ formatPeriodLabel(preview.effectiveFirstBillingPeriod) }}
                 </strong>
               </span>
               <input
                 v-model="manualOverride"
                 type="month"
-                class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                class="ff-input w-auto rounded-lg px-2 py-1 text-xs"
                 title="Override manual opcional"
               />
             </div>
@@ -321,7 +322,7 @@ async function submit(): Promise<void> {
         <button
           type="submit"
           :disabled="!canSubmit || store.busyAction"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+          class="ff-btn-primary flex w-full items-center justify-center gap-2 px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
         >
           <AppIcon name="check" :size="18" />
           {{ store.busyAction ? 'Guardando...' : 'Confirmar Gasto' }}
@@ -329,4 +330,5 @@ async function submit(): Promise<void> {
       </form>
     </div>
   </div>
+  </Teleport>
 </template>

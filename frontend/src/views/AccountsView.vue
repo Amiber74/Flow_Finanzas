@@ -115,20 +115,18 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
 <template>
   <div class="space-y-6">
     <!-- Header de acciones rápidas -->
-    <div
-      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-white p-4 shadow-xs"
-    >
+    <div class="ff-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
       <div>
-        <h2 class="text-base font-bold text-slate-900">
+        <h2 class="text-base font-bold tracking-tight text-slate-50">
           Distribución Física del Dinero
         </h2>
-        <p class="text-xs text-slate-500">
+        <p class="text-xs text-slate-400">
           Mantené tus saldos separados por banco, billetera, efectivo y ahorro en ARS o USD.
         </p>
       </div>
       <button
         type="button"
-        class="inline-flex items-center gap-2 rounded-xl bg-[var(--color-usd)] px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
+        class="ff-btn-usd inline-flex items-center gap-2 px-4 py-2 text-xs"
         @click="exchangeOpen = true"
       >
         <AppIcon name="exchange" :size="16" />
@@ -139,12 +137,12 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
     <!-- Cuentas ARS & USD -->
     <div class="grid gap-5 lg:grid-cols-2">
       <!-- Pesos -->
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs">
+      <section class="ff-hero-ars p-5">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-[var(--color-primary)]">
+          <h3 class="text-sm font-bold text-emerald-400">
             Cuentas en Pesos (ARS)
           </h3>
-          <span class="tabular-nums text-sm font-extrabold text-slate-900">
+          <span class="tabular-nums text-sm font-extrabold text-slate-50">
             {{
               formatMoney(
                 store.dashboard?.currencies.ARS.totalPhysicalBalance ?? 0,
@@ -156,7 +154,7 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
 
         <div
           v-if="arsAccounts.length === 0"
-          class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-500"
+          class="rounded-xl border border-dashed border-white/15 p-5 text-center text-xs text-slate-400"
         >
           No hay cuentas en ARS todavía.
         </div>
@@ -165,33 +163,33 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
           <li
             v-for="acc in arsAccounts"
             :key="acc.id"
-            class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3"
+            class="ff-card-subtle flex items-center justify-between gap-3 px-3.5 py-3"
           >
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <p class="truncate text-sm font-bold text-slate-900">{{ acc.name }}</p>
+                <p class="truncate text-sm font-bold text-slate-100">{{ acc.name }}</p>
                 <span
                   class="rounded px-1.5 py-0.5 text-[10px] font-bold"
                   :class="
                     acc.type === 'SAVINGS'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-slate-200 text-slate-700'
+                      ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                      : 'border border-white/10 bg-white/10 text-slate-300'
                   "
                 >
                   {{ accountTypeLabel(acc.type) }}
                 </span>
               </div>
-              <p v-if="acc.maskedIdentifier" class="text-xs text-slate-500">
+              <p v-if="acc.maskedIdentifier" class="text-xs text-slate-400">
                 ID: {{ acc.maskedIdentifier }}
               </p>
             </div>
             <div class="flex items-center gap-2">
-              <span class="tabular-nums text-sm font-extrabold text-slate-900">
+              <span class="tabular-nums text-sm font-extrabold text-slate-50">
                 {{ formatMoney(acc.balance, 'ARS') }}
               </span>
               <button
                 type="button"
-                class="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                class="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
                 title="Archivar cuenta (requiere saldo 0)"
                 @click="archiveAccount(acc.id, acc.name)"
               >
@@ -203,12 +201,12 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
       </section>
 
       <!-- Dólares -->
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs">
+      <section class="ff-hero-usd p-5">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-[var(--color-usd)]">
+          <h3 class="text-sm font-bold text-sky-400">
             Cuentas en Dólares (USD)
           </h3>
-          <span class="tabular-nums text-sm font-extrabold text-[var(--color-usd)]">
+          <span class="tabular-nums text-sm font-extrabold text-sky-300">
             {{
               formatMoney(
                 store.dashboard?.currencies.USD.totalPhysicalBalance ?? 0,
@@ -220,7 +218,7 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
 
         <div
           v-if="usdAccounts.length === 0"
-          class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-500"
+          class="rounded-xl border border-dashed border-white/15 p-5 text-center text-xs text-slate-400"
         >
           No hay cuentas en USD todavía.
         </div>
@@ -229,33 +227,33 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
           <li
             v-for="acc in usdAccounts"
             :key="acc.id"
-            class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3"
+            class="ff-card-subtle flex items-center justify-between gap-3 px-3.5 py-3"
           >
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <p class="truncate text-sm font-bold text-slate-900">{{ acc.name }}</p>
+                <p class="truncate text-sm font-bold text-slate-100">{{ acc.name }}</p>
                 <span
                   class="rounded px-1.5 py-0.5 text-[10px] font-bold"
                   :class="
                     acc.type === 'SAVINGS'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-blue-100 text-blue-800'
+                      ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                      : 'border border-sky-500/30 bg-sky-500/15 text-sky-300'
                   "
                 >
                   {{ accountTypeLabel(acc.type) }}
                 </span>
               </div>
-              <p v-if="acc.maskedIdentifier" class="text-xs text-slate-500">
+              <p v-if="acc.maskedIdentifier" class="text-xs text-slate-400">
                 ID: {{ acc.maskedIdentifier }}
               </p>
             </div>
             <div class="flex items-center gap-2">
-              <span class="tabular-nums text-sm font-extrabold text-[var(--color-usd)]">
+              <span class="tabular-nums text-sm font-extrabold text-sky-300">
                 {{ formatMoney(acc.balance, 'USD') }}
               </span>
               <button
                 type="button"
-                class="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                class="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
                 title="Archivar cuenta (requiere saldo 0)"
                 @click="archiveAccount(acc.id, acc.name)"
               >
@@ -269,12 +267,14 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
 
     <!-- Formularios: Nueva Cuenta + Transferencia Interna -->
     <div class="grid gap-5 lg:grid-cols-2">
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs">
-        <h3 class="mb-3 text-base font-bold text-slate-900">Nueva Cuenta / Billetera</h3>
+      <section class="ff-card p-5">
+        <h3 class="mb-3 text-base font-bold tracking-tight text-slate-50">
+          Nueva Cuenta / Billetera
+        </h3>
         <form class="space-y-3" @submit.prevent="submitAccount">
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Nombre
               </label>
               <input
@@ -282,17 +282,14 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
                 type="text"
                 required
                 placeholder="Ej. Banco Principal / Mercado Pago"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                class="ff-input"
               />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Tipo
               </label>
-              <select
-                v-model="type"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <select v-model="type" class="ff-input">
                 <option value="BANK">Banco</option>
                 <option value="VIRTUAL_WALLET">Billetera Virtual</option>
                 <option value="CASH">Efectivo</option>
@@ -303,19 +300,16 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Moneda
               </label>
-              <select
-                v-model="currency"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <select v-model="currency" class="ff-input">
                 <option value="ARS">ARS (Pesos)</option>
                 <option value="USD">USD (Dólares)</option>
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Saldo inicial
               </label>
               <input
@@ -323,13 +317,13 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
                 type="number"
                 step="0.01"
                 min="0"
-                class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                class="ff-input tabular-nums font-bold"
               />
             </div>
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               CBU / CVU / Alias (opcional, cifrado en reposo)
             </label>
             <div class="relative">
@@ -338,11 +332,11 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
                 :type="showIdentifier ? 'text' : 'password'"
                 autocomplete="off"
                 placeholder="Se guarda encriptado con AES-256-GCM"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 pr-10 text-sm"
+                class="ff-input pr-10"
               />
               <button
                 type="button"
-                class="absolute top-2.5 right-3 text-slate-400 hover:text-slate-700"
+                class="absolute top-2.5 right-3 text-slate-400 hover:text-slate-200"
                 aria-label="Mostrar u ocultar CBU/Alias"
                 @click="showIdentifier = !showIdentifier"
               >
@@ -354,26 +348,23 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
           <button
             type="submit"
             :disabled="store.busyAction"
-            class="w-full rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+            class="ff-btn-primary w-full py-2.5 text-sm"
           >
             Crear Cuenta
           </button>
         </form>
       </section>
 
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs">
-        <h3 class="mb-3 text-base font-bold text-slate-900">
+      <section class="ff-card p-5">
+        <h3 class="mb-3 text-base font-bold tracking-tight text-slate-50">
           Transferencia Interna (Misma Moneda)
         </h3>
         <form class="space-y-3" @submit.prevent="submitTransfer">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               Desde cuenta
             </label>
-            <select
-              v-model="transferSourceId"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            >
+            <select v-model="transferSourceId" class="ff-input">
               <option value="">Seleccionar origen...</option>
               <option v-for="acc in store.accounts" :key="acc.id" :value="acc.id">
                 {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
@@ -382,13 +373,10 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               Hacia cuenta
             </label>
-            <select
-              v-model="transferTargetId"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            >
+            <select v-model="transferTargetId" class="ff-input">
               <option value="">Seleccionar destino...</option>
               <option v-for="acc in transferTargets" :key="acc.id" :value="acc.id">
                 {{ acc.name }} ({{ formatMoney(acc.balance, acc.currency) }})
@@ -398,7 +386,7 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Monto
               </label>
               <input
@@ -408,18 +396,18 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
                 min="0.01"
                 required
                 placeholder="0,00"
-                class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                class="ff-input tabular-nums font-bold"
               />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Nota
               </label>
               <input
                 v-model="transferDesc"
                 type="text"
                 placeholder="Ej. Fondeo billetera"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                class="ff-input"
               />
             </div>
           </div>
@@ -427,7 +415,7 @@ async function archiveAccount(id: string, accName: string): Promise<void> {
           <button
             type="submit"
             :disabled="!transferSourceId || !transferTargetId || !transferAmount || store.busyAction"
-            class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            class="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold text-slate-100 transition hover:bg-white/15 disabled:opacity-50"
           >
             Transferir Fondos
           </button>

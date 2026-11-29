@@ -178,6 +178,19 @@ export class CryptoService implements OnModuleInit {
     return result;
   }
 
+  deriveSubkey(context: string): Buffer {
+    const masterKey = this.getMasterKeyOrThrow();
+    return Buffer.from(
+      hkdfSync(
+        'sha256',
+        masterKey,
+        Buffer.alloc(0),
+        Buffer.from(`subkey:${context}`, 'utf8'),
+        KEY_LENGTH_BYTES,
+      ),
+    );
+  }
+
   /**
    * Genera un índice ciego determinista (HMAC-SHA256) usando una subclave derivada vía HKDF.
    * Para búsquedas case-insensitive (por ejemplo, email), el llamador debe normalizar el valor

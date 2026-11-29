@@ -5,7 +5,7 @@ import {
   encryptOptionalNumber,
 } from '../../common/domain/crypto-storage.helpers';
 import { CardBrand, CreditCardEntity } from '../../common/domain/finance.types';
-import { JsonStorageService } from '../../common/persistence/json-storage.service';
+import { ICollectionStorage } from '../../common/persistence/collection-storage.interface';
 import { CryptoService } from '../../common/security/crypto.service';
 import { ICreditCardRepository } from '../interfaces/credit-card-repository.interface';
 
@@ -28,7 +28,7 @@ interface StoredCreditCardRecord {
 @Injectable()
 export class JsonCreditCardRepository implements ICreditCardRepository {
   constructor(
-    private readonly storage: JsonStorageService,
+    private readonly storage: ICollectionStorage,
     private readonly crypto: CryptoService,
   ) {}
 

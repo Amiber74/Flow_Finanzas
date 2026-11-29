@@ -159,11 +159,11 @@ async function deactivatePlan(id: string): Promise<void> {
     <!-- Alta de Tarjetas + Alta de Compra en Cuotas -->
     <div class="grid gap-5 lg:grid-cols-12">
       <!-- Nueva Tarjeta -->
-      <section
-        class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs lg:col-span-5"
-      >
-        <h2 class="text-base font-bold text-slate-900">Mis Tarjetas de Crédito</h2>
-        <p class="text-xs text-slate-500">
+      <section class="ff-card p-5 lg:col-span-5">
+        <h2 class="text-base font-bold tracking-tight text-slate-50">
+          Mis Tarjetas de Crédito
+        </h2>
+        <p class="text-xs text-slate-400">
           Configurá cierre y vencimiento para imputar cuotas automáticamente.
         </p>
 
@@ -171,24 +171,24 @@ async function deactivatePlan(id: string): Promise<void> {
           <div
             v-for="card in store.creditCards"
             :key="card.id"
-            class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm"
+            class="ff-card-subtle flex items-center justify-between px-3.5 py-2.5 text-sm"
           >
             <div>
-              <p class="font-bold text-slate-900">
+              <p class="font-bold text-slate-100">
                 {{ card.name }}
-                <span class="ml-1 text-xs font-normal text-slate-500">
+                <span class="ml-1 text-xs font-normal text-slate-400">
                   {{ card.maskedCard }}
                 </span>
               </p>
-              <p class="text-xs text-slate-500">
+              <p class="text-xs text-slate-400">
                 {{ card.brand }} · Cierra día {{ card.closingDay }} · Vence día {{ card.dueDay }}
               </p>
             </div>
           </div>
         </div>
 
-        <form class="mt-4 space-y-3 border-t border-slate-100 pt-4" @submit.prevent="submitCard">
-          <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
+        <form class="mt-4 space-y-3 border-t border-white/10 pt-4" @submit.prevent="submitCard">
+          <p class="text-xs font-bold uppercase tracking-wide text-slate-400">
             Agregar Tarjeta
           </p>
           <div class="grid grid-cols-2 gap-2.5">
@@ -197,12 +197,9 @@ async function deactivatePlan(id: string): Promise<void> {
               type="text"
               required
               placeholder="Ej. Visa Galicia"
-              class="col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-sm sm:col-span-1"
+              class="ff-input col-span-2 sm:col-span-1"
             />
-            <select
-              v-model="cardBrand"
-              class="rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            >
+            <select v-model="cardBrand" class="ff-input">
               <option value="VISA">Visa</option>
               <option value="MASTERCARD">Mastercard</option>
               <option value="AMEX">Amex</option>
@@ -212,7 +209,7 @@ async function deactivatePlan(id: string): Promise<void> {
 
           <div class="grid grid-cols-3 gap-2.5">
             <div>
-              <label class="mb-1 block text-[11px] font-semibold text-slate-600">
+              <label class="mb-1 block text-[11px] font-semibold text-slate-300">
                 Últimos 4
               </label>
               <div class="relative">
@@ -224,11 +221,11 @@ async function deactivatePlan(id: string): Promise<void> {
                   autocomplete="off"
                   required
                   placeholder="4512"
-                  class="w-full rounded-xl border border-slate-200 px-3 py-2 pr-8 text-sm"
+                  class="ff-input pr-8"
                 />
                 <button
                   type="button"
-                  class="absolute top-2.5 right-2 text-slate-400 hover:text-slate-700"
+                  class="absolute top-2.5 right-2 text-slate-400 hover:text-slate-200"
                   aria-label="Mostrar u ocultar dígitos"
                   @click="showLastFour = !showLastFour"
                 >
@@ -237,7 +234,7 @@ async function deactivatePlan(id: string): Promise<void> {
               </div>
             </div>
             <div>
-              <label class="mb-1 block text-[11px] font-semibold text-slate-600">
+              <label class="mb-1 block text-[11px] font-semibold text-slate-300">
                 Día Cierre
               </label>
               <input
@@ -246,11 +243,11 @@ async function deactivatePlan(id: string): Promise<void> {
                 min="1"
                 max="31"
                 required
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                class="ff-input"
               />
             </div>
             <div>
-              <label class="mb-1 block text-[11px] font-semibold text-slate-600">
+              <label class="mb-1 block text-[11px] font-semibold text-slate-300">
                 Día Venc.
               </label>
               <input
@@ -259,7 +256,7 @@ async function deactivatePlan(id: string): Promise<void> {
                 min="1"
                 max="31"
                 required
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                class="ff-input"
               />
             </div>
           </div>
@@ -267,7 +264,7 @@ async function deactivatePlan(id: string): Promise<void> {
           <button
             type="submit"
             :disabled="store.busyAction"
-            class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            class="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-semibold text-slate-100 transition hover:bg-white/15 disabled:opacity-50"
           >
             Guardar Tarjeta
           </button>
@@ -275,19 +272,17 @@ async function deactivatePlan(id: string): Promise<void> {
       </section>
 
       <!-- Cargar compra en cuotas / suscripción -->
-      <section
-        class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs lg:col-span-7"
-      >
-        <h2 class="text-base font-bold text-slate-900">
+      <section class="ff-card p-5 lg:col-span-7">
+        <h2 class="text-base font-bold tracking-tight text-slate-50">
           Cargar Compra en Cuotas o Suscripción
         </h2>
-        <p class="text-xs text-slate-500">
+        <p class="text-xs text-slate-400">
           El sistema compara tu fecha de compra contra el día de cierre automáticamente.
         </p>
 
         <div
           v-if="store.creditCards.length === 0"
-          class="mt-4 rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500"
+          class="mt-4 rounded-xl border border-dashed border-white/15 p-6 text-center text-sm text-slate-400"
         >
           Agregá al menos una tarjeta a la izquierda para registrar compras en cuotas.
         </div>
@@ -295,27 +290,20 @@ async function deactivatePlan(id: string): Promise<void> {
         <form v-else class="mt-4 space-y-3" @submit.prevent="submitPlan">
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Tarjeta
               </label>
-              <select
-                v-model="planCardId"
-                required
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <select v-model="planCardId" required class="ff-input">
                 <option v-for="card in store.creditCards" :key="card.id" :value="card.id">
                   {{ card.name }} (Cierra {{ card.closingDay }})
                 </option>
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Tipo de cargo
               </label>
-              <select
-                v-model="planType"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <select v-model="planType" class="ff-input">
                 <option value="INSTALLMENTS">Compra en cuotas</option>
                 <option value="SINGLE_PAYMENT">1 pago</option>
                 <option value="SUBSCRIPTION">Suscripción mensual</option>
@@ -325,7 +313,7 @@ async function deactivatePlan(id: string): Promise<void> {
 
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <div class="sm:col-span-2">
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Descripción
               </label>
               <input
@@ -333,7 +321,7 @@ async function deactivatePlan(id: string): Promise<void> {
                 type="text"
                 required
                 placeholder="Ej. Zapatillas / Spotify"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                class="ff-input"
               />
             </div>
             <CategorySelector
@@ -346,31 +334,25 @@ async function deactivatePlan(id: string): Promise<void> {
 
           <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Moneda
               </label>
-              <select
-                v-model="planCurrency"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <select v-model="planCurrency" class="ff-input">
                 <option value="ARS">ARS</option>
                 <option value="USD">USD</option>
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Ingresar por
               </label>
-              <select
-                v-model="amountMode"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <select v-model="amountMode" class="ff-input">
                 <option value="TOTAL">Total</option>
                 <option value="INSTALLMENT">Valor cuota</option>
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Monto
               </label>
               <input
@@ -380,11 +362,11 @@ async function deactivatePlan(id: string): Promise<void> {
                 min="0.01"
                 required
                 placeholder="0,00"
-                class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                class="ff-input tabular-nums font-bold"
               />
             </div>
             <div v-if="planType === 'INSTALLMENTS'">
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Cuotas (N)
               </label>
               <input
@@ -393,45 +375,43 @@ async function deactivatePlan(id: string): Promise<void> {
                 min="1"
                 max="120"
                 required
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                class="ff-input font-bold"
               />
             </div>
           </div>
 
           <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Fecha de compra
               </label>
               <input
                 v-model="planPurchaseDate"
                 type="date"
                 required
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                class="ff-input"
               />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 Override primer resumen (opcional)
               </label>
-              <input
-                v-model="planOverride"
-                type="month"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
+              <input v-model="planOverride" type="month" class="ff-input" />
             </div>
           </div>
 
           <!-- Previsualización de cierre -->
           <div
             v-if="billingPreview"
-            class="rounded-xl border border-teal-200 bg-teal-50/60 px-3.5 py-2.5 text-xs text-teal-950"
+            class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200"
           >
             La tarjeta cierra el día <strong>{{ billingPreview.closingDay }}</strong>.
             La cuota 1{{ planType === 'INSTALLMENTS' ? `/${planInstallments}` : '' }}
             impacta en
-            <strong>{{ formatPeriodLabel(billingPreview.effectiveFirstBillingPeriod) }}</strong>
-            <span v-if="billingPreview.isOverridden" class="ml-1 font-semibold text-amber-800">
+            <strong class="text-emerald-300">{{
+              formatPeriodLabel(billingPreview.effectiveFirstBillingPeriod)
+            }}</strong>
+            <span v-if="billingPreview.isOverridden" class="ml-1 font-semibold text-amber-300">
               (Ajustado manualmente)
             </span>.
           </div>
@@ -439,7 +419,7 @@ async function deactivatePlan(id: string): Promise<void> {
           <button
             type="submit"
             :disabled="store.busyAction"
-            class="w-full rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+            class="ff-btn-primary w-full py-2.5 text-sm"
           >
             Registrar en Tarjeta
           </button>
@@ -448,32 +428,37 @@ async function deactivatePlan(id: string): Promise<void> {
     </div>
 
     <!-- Línea de Tiempo / Proyección Futura (6 - 12 meses) -->
-    <section
-      v-if="store.projection"
-      class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs"
-    >
+    <section v-if="store.projection" class="ff-card p-5">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">
+          <h2 class="text-base font-bold tracking-tight text-slate-50">
             Proyección Futura de Tarjetas
           </h2>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-400">
             Compromiso mensual proyectado antes de volver a gastar.
           </p>
         </div>
-        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-semibold">
+        <div class="inline-flex rounded-xl border border-white/10 bg-[#172033] p-1 text-xs font-semibold">
           <button
             type="button"
-            class="rounded-lg px-3 py-1"
-            :class="projectionMonths === 6 ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'"
+            class="rounded-lg px-3 py-1 transition"
+            :class="
+              projectionMonths === 6
+                ? 'border border-emerald-500/30 bg-emerald-500/20 text-emerald-300'
+                : 'text-slate-400 hover:text-slate-200'
+            "
             @click="changeHorizon(6)"
           >
             6 meses
           </button>
           <button
             type="button"
-            class="rounded-lg px-3 py-1"
-            :class="projectionMonths === 12 ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'"
+            class="rounded-lg px-3 py-1 transition"
+            :class="
+              projectionMonths === 12
+                ? 'border border-emerald-500/30 bg-emerald-500/20 text-emerald-300'
+                : 'text-slate-400 hover:text-slate-200'
+            "
             @click="changeHorizon(12)"
           >
             12 meses
@@ -486,23 +471,23 @@ async function deactivatePlan(id: string): Promise<void> {
         <div
           v-for="month in store.projection.timeline"
           :key="month.period"
-          class="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+          class="ff-card-subtle flex flex-col justify-between p-3"
         >
-          <p class="text-xs font-bold text-slate-700">
+          <p class="text-xs font-bold text-slate-300">
             {{ formatPeriodShort(month.period) }}
           </p>
           <div class="my-2.5 flex h-16 items-end gap-1.5">
-            <div class="flex h-full flex-1 flex-col justify-end rounded bg-slate-200/70 p-0.5">
+            <div class="flex h-full flex-1 flex-col justify-end rounded bg-white/10 p-0.5">
               <div
-                class="w-full rounded-xs bg-[var(--color-primary)] transition-all"
+                class="w-full rounded-xs bg-emerald-500 transition-all"
                 :style="{
                   height: `${Math.round((month.totalArs / maxProjectedArs) * 100)}%`,
                 }"
               />
             </div>
-            <div class="flex h-full flex-1 flex-col justify-end rounded bg-slate-200/70 p-0.5">
+            <div class="flex h-full flex-1 flex-col justify-end rounded bg-white/10 p-0.5">
               <div
-                class="w-full rounded-xs bg-[var(--color-usd)] transition-all"
+                class="w-full rounded-xs bg-sky-400 transition-all"
                 :style="{
                   height: `${Math.round((month.totalUsd / maxProjectedUsd) * 100)}%`,
                 }"
@@ -510,10 +495,10 @@ async function deactivatePlan(id: string): Promise<void> {
             </div>
           </div>
           <div class="space-y-0.5 text-[11px]">
-            <p class="tabular-nums font-bold text-slate-900">
+            <p class="tabular-nums font-bold text-slate-100">
               {{ formatMoney(month.totalArs, 'ARS') }}
             </p>
-            <p class="tabular-nums font-semibold text-[var(--color-usd)]">
+            <p class="tabular-nums font-semibold text-sky-400">
               {{ formatMoney(month.totalUsd, 'USD') }}
             </p>
           </div>
@@ -522,74 +507,133 @@ async function deactivatePlan(id: string): Promise<void> {
     </section>
 
     <!-- Listado de Compras en Cuotas y Suscripciones -->
-    <section
-      class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs"
-    >
-      <h2 class="mb-3 text-base font-bold text-slate-900">
+    <section class="ff-card p-5">
+      <h2 class="mb-3 text-base font-bold tracking-tight text-slate-50">
         Compras en Cuotas y Suscripciones Activas
       </h2>
       <div
         v-if="store.installmentPlans.length === 0"
-        class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500"
+        class="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-slate-400"
       >
         Aún no cargaste compras en cuotas ni suscripciones.
       </div>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full text-left text-xs sm:text-sm">
-          <thead>
-            <tr class="border-b border-slate-200 text-xs text-slate-500">
-              <th class="py-2 pr-3">Descripción</th>
-              <th class="py-2 pr-3">Compra</th>
-              <th class="py-2 pr-3">1º Resumen</th>
-              <th class="py-2 pr-3">Cuotas</th>
-              <th class="py-2 pr-3 text-right">Cuota</th>
-              <th class="py-2 pr-3 text-right">Total</th>
-              <th class="py-2 text-right">Acción</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            <tr v-for="plan in store.installmentPlans" :key="plan.id">
-              <td class="py-2.5 pr-3 font-semibold text-slate-900">
-                {{ plan.description }}
-                <span class="block text-[11px] font-normal text-slate-500">
-                  {{ plan.category }}
-                </span>
-              </td>
-              <td class="py-2.5 pr-3 text-slate-600">
-                {{ formatShortDate(plan.purchaseDate) }}
-              </td>
-              <td class="py-2.5 pr-3 font-medium text-slate-800">
-                {{ formatPeriodShort(plan.firstBillingPeriod) }}
-              </td>
-              <td class="py-2.5 pr-3">
-                <span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+      <template v-else>
+        <!-- Vista móvil en cards apiladas -->
+        <div class="space-y-2.5 md:hidden">
+          <div
+            v-for="plan in store.installmentPlans"
+            :key="plan.id"
+            class="ff-card-subtle p-3.5"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-slate-100">
+                  {{ plan.description }}
+                </p>
+                <p class="text-[11px] text-slate-400">
+                  {{ plan.category }} · Compra {{ formatShortDate(plan.purchaseDate) }}
+                </p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1.5">
+                <span class="rounded border border-white/10 bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-200">
                   {{
                     plan.planType === 'SUBSCRIPTION'
                       ? 'Mensual'
                       : `${plan.totalInstallments}x`
                   }}
                 </span>
-              </td>
-              <td class="tabular-nums py-2.5 pr-3 text-right font-semibold">
-                {{ formatMoney(plan.installmentAmount, plan.currency) }}
-              </td>
-              <td class="tabular-nums py-2.5 pr-3 text-right text-slate-600">
-                {{ formatMoney(plan.totalAmount, plan.currency) }}
-              </td>
-              <td class="py-2.5 text-right">
                 <button
                   type="button"
-                  class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                  class="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
                   title="Desactivar plan"
+                  aria-label="Desactivar plan"
                   @click="deactivatePlan(plan.id)"
                 >
                   <AppIcon name="trash" :size="15" />
                 </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 text-xs">
+              <span class="text-slate-400">
+                1º Resumen:
+                <strong class="text-slate-200">{{ formatPeriodShort(plan.firstBillingPeriod) }}</strong>
+              </span>
+              <div class="text-right">
+                <p
+                  class="tabular-nums font-bold"
+                  :class="plan.currency === 'USD' ? 'text-sky-400' : 'text-emerald-300'"
+                >
+                  {{ formatMoney(plan.installmentAmount, plan.currency) }}/mes
+                </p>
+                <p class="tabular-nums text-[11px] text-slate-400">
+                  Total {{ formatMoney(plan.totalAmount, plan.currency) }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista escritorio en tabla -->
+        <div class="hidden overflow-x-auto md:block">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-white/10 text-xs text-slate-400">
+                <th class="py-2 pr-3">Descripción</th>
+                <th class="py-2 pr-3">Compra</th>
+                <th class="py-2 pr-3">1º Resumen</th>
+                <th class="py-2 pr-3">Cuotas</th>
+                <th class="py-2 pr-3 text-right">Cuota</th>
+                <th class="py-2 pr-3 text-right">Total</th>
+                <th class="py-2 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+              <tr v-for="plan in store.installmentPlans" :key="plan.id">
+                <td class="py-2.5 pr-3 font-semibold text-slate-100">
+                  {{ plan.description }}
+                  <span class="block text-[11px] font-normal text-slate-400">
+                    {{ plan.category }}
+                  </span>
+                </td>
+                <td class="py-2.5 pr-3 text-slate-300">
+                  {{ formatShortDate(plan.purchaseDate) }}
+                </td>
+                <td class="py-2.5 pr-3 font-medium text-slate-200">
+                  {{ formatPeriodShort(plan.firstBillingPeriod) }}
+                </td>
+                <td class="py-2.5 pr-3">
+                  <span class="rounded border border-white/10 bg-white/10 px-2 py-0.5 text-xs font-semibold text-slate-200">
+                    {{
+                      plan.planType === 'SUBSCRIPTION'
+                        ? 'Mensual'
+                        : `${plan.totalInstallments}x`
+                    }}
+                  </span>
+                </td>
+                <td
+                  class="tabular-nums py-2.5 pr-3 text-right font-semibold"
+                  :class="plan.currency === 'USD' ? 'text-sky-400' : 'text-slate-100'"
+                >
+                  {{ formatMoney(plan.installmentAmount, plan.currency) }}
+                </td>
+                <td class="tabular-nums py-2.5 pr-3 text-right text-slate-400">
+                  {{ formatMoney(plan.totalAmount, plan.currency) }}
+                </td>
+                <td class="py-2.5 text-right">
+                  <button
+                    type="button"
+                    class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                    title="Desactivar plan"
+                    @click="deactivatePlan(plan.id)"
+                  >
+                    <AppIcon name="trash" :size="15" />
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </section>
   </div>
 </template>

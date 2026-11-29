@@ -176,6 +176,25 @@ describe('CryptoService', () => {
     });
   });
 
+  describe('deriveSubkey', () => {
+    it('should deterministically derive 32-byte distinct subkeys per context and fail closed without key', () => {
+      const service = createService(VALID_HEX_KEY);
+      const k1 = service.deriveSubkey('auth-session-token:v1');
+      const k2 = service.deriveSubkey('auth-session-token:v1');
+      const kOther = service.deriveSubkey('other-context:v1');
+
+      expect(Buffer.isBuffer(k1)).toBe(true);
+      expect(k1.length).toBe(32);
+      expect(k1.equals(k2)).toBe(true);
+      expect(k1.equals(kOther)).toBe(false);
+
+      const unconfigured = createService(undefined);
+      expect(() => unconfigured.deriveSubkey('auth-session-token:v1')).toThrow(
+        /ENCRYPTION_KEY/,
+      );
+    });
+  });
+
   describe('createBlindIndex', () => {
     it('should be deterministic per context, differ across contexts, and hide plaintext', () => {
       const service = createService(VALID_HEX_KEY);

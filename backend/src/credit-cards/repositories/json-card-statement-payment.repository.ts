@@ -9,7 +9,7 @@ import {
   Currency,
 } from '../../common/domain/finance.types';
 import { roundMoney } from '../../common/domain/money-date.utils';
-import { JsonStorageService } from '../../common/persistence/json-storage.service';
+import { ICollectionStorage } from '../../common/persistence/collection-storage.interface';
 import { CryptoService } from '../../common/security/crypto.service';
 import { ICardStatementPaymentRepository } from '../interfaces/card-statement-payment-repository.interface';
 
@@ -32,7 +32,7 @@ export class JsonCardStatementPaymentRepository
   implements ICardStatementPaymentRepository
 {
   constructor(
-    private readonly storage: JsonStorageService,
+    private readonly storage: ICollectionStorage,
     private readonly crypto: CryptoService,
   ) {}
 

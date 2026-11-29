@@ -2,13 +2,17 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import {
+  ICollectionStorage,
+  normalizeDbDriver,
+} from './collection-storage.interface';
 
 /**
  * Servicio de almacenamiento local en archivos .json con mutex en memoria
  * y escritura atómica (archivo temporal + rename) para evitar condiciones de carrera.
  */
 @Injectable()
-export class JsonStorageService implements OnModuleInit {
+export class JsonStorageService implements ICollectionStorage, OnModuleInit {
   private readonly locks = new Map<string, Promise<unknown>>();
   private readonly basePath: string;
 
@@ -19,6 +23,15 @@ export class JsonStorageService implements OnModuleInit {
   }
 
   async onModuleInit(): Promise<void> {
+    const driver = normalizeDbDriver(
+      this.configService.get<string>('DB_DRIVER'),
+    );
+    if (driver === 'json') {
+      await fs.mkdir(this.basePath, { recursive: true });
+    }
+  }
+
+  async checkConnection(): Promise<void> {
     await fs.mkdir(this.basePath, { recursive: true });
   }
 

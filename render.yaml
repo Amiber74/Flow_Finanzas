@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: finanzas-flow-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_DRIVER
+        value: postgres
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: PG_POOL_MAX
+        value: "5"
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: AUTH_ADMIN_USERNAME
+        value: "admin"
+      - key: AUTH_ADMIN_INITIAL_PASSWORD
+        sync: false
+      - key: AUTH_TOKEN_TTL_HOURS
+        value: "12"

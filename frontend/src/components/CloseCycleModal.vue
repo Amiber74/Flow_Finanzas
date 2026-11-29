@@ -89,49 +89,50 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-    @click.self="emit('close')"
-  >
+  <Teleport to="body">
     <div
-      class="w-full max-w-lg rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl"
+      v-if="open"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      @click.self="emit('close')"
+    >
+    <div
+      class="ff-modal-panel pb-safe w-full max-w-lg rounded-t-2xl p-5 sm:rounded-2xl"
       role="dialog"
       aria-modal="true"
     >
       <div class="mb-4 flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">
+          <h2 class="text-lg font-bold text-slate-50">
             Cerrar Ciclo {{ preview ? formatPeriodLabel(preview.period) : '' }}
           </h2>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-400">
             Decidí qué hacer con el saldo positivo remanente de tus cuentas operativas.
           </p>
         </div>
         <button
           type="button"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+          class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-100"
           @click="emit('close')"
         >
           <AppIcon name="close" :size="20" />
         </button>
       </div>
 
-      <div v-if="loadingPreview" class="py-8 text-center text-sm text-slate-500">
+      <div v-if="loadingPreview" class="py-8 text-center text-sm text-slate-400">
         Calculando remanentes del ciclo...
       </div>
 
       <form v-else-if="preview" class="space-y-4" @submit.prevent="submit">
         <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p class="text-xs text-slate-500">Sobrante operativo ARS</p>
-            <p class="tabular-nums mt-0.5 text-lg font-bold text-slate-900">
+          <div class="ff-card-subtle p-3">
+            <p class="text-xs text-slate-400">Sobrante operativo ARS</p>
+            <p class="tabular-nums mt-0.5 text-lg font-bold text-slate-50">
               {{ formatMoney(preview.operatingBalanceArs, 'ARS') }}
             </p>
           </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p class="text-xs text-slate-500">Sobrante operativo USD</p>
-            <p class="tabular-nums mt-0.5 text-lg font-bold text-[var(--color-usd)]">
+          <div class="ff-card-subtle p-3">
+            <p class="text-xs text-slate-400">Sobrante operativo USD</p>
+            <p class="tabular-nums mt-0.5 text-lg font-bold text-sky-400">
               {{ formatMoney(preview.operatingBalanceUsd, 'USD') }}
             </p>
           </div>
@@ -143,9 +144,9 @@ async function submit(): Promise<void> {
             preview.unpaidCardsArs > 0 ||
             preview.unpaidCardsUsd > 0
           "
-          class="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+          class="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200"
         >
-          <AppIcon name="alert" :size="16" class="mt-0.5 shrink-0" />
+          <AppIcon name="alert" :size="16" class="mt-0.5 shrink-0 text-amber-400" />
           <div>
             Aún quedan
             <strong v-if="preview.pendingObligationsCount > 0">
@@ -162,21 +163,21 @@ async function submit(): Promise<void> {
             class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition"
             :class="
               closeAction === 'ROLLOVER'
-                ? 'border-[var(--color-primary)] bg-teal-50/50 ring-1 ring-[var(--color-primary)]'
-                : 'border-slate-200 hover:bg-slate-50'
+                ? 'border-emerald-500/60 bg-emerald-500/10 ring-1 ring-emerald-500/30'
+                : 'border-white/10 bg-[#0d1424] hover:border-white/20'
             "
           >
             <input
               v-model="closeAction"
               type="radio"
               value="ROLLOVER"
-              class="mt-1"
+              class="mt-1 accent-emerald-500"
             />
             <div>
-              <p class="text-sm font-semibold text-slate-900">
+              <p class="text-sm font-semibold text-slate-50">
                 1. Arrastrar al nuevo mes (Rollover)
               </p>
-              <p class="text-xs text-slate-600">
+              <p class="text-xs text-slate-400">
                 Mantiene el saldo actual en tus billeteras y bancos como disponibilidad inicial del próximo ciclo.
               </p>
             </div>
@@ -186,21 +187,21 @@ async function submit(): Promise<void> {
             class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition"
             :class="
               closeAction === 'SWEEP_TO_SAVINGS'
-                ? 'border-[var(--color-primary)] bg-teal-50/50 ring-1 ring-[var(--color-primary)]'
-                : 'border-slate-200 hover:bg-slate-50'
+                ? 'border-emerald-500/60 bg-emerald-500/10 ring-1 ring-emerald-500/30'
+                : 'border-white/10 bg-[#0d1424] hover:border-white/20'
             "
           >
             <input
               v-model="closeAction"
               type="radio"
               value="SWEEP_TO_SAVINGS"
-              class="mt-1"
+              class="mt-1 accent-emerald-500"
             />
             <div>
-              <p class="text-sm font-semibold text-slate-900">
+              <p class="text-sm font-semibold text-slate-50">
                 2. Enviar a Ahorro (Empezar mes en cero)
               </p>
-              <p class="text-xs text-slate-600">
+              <p class="text-xs text-slate-400">
                 Transfiere todo el sobrante operativo a tu cuenta de ahorro para iniciar el nuevo ciclo solo con el sueldo entrante.
               </p>
             </div>
@@ -209,40 +210,40 @@ async function submit(): Promise<void> {
 
         <div
           v-if="closeAction === 'SWEEP_TO_SAVINGS'"
-          class="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3"
+          class="ff-card-subtle space-y-2.5 p-3"
         >
           <div v-if="preview.operatingBalanceArs > 0">
-            <label class="mb-1 block text-xs font-semibold text-slate-700">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               Cuenta Ahorro destino ARS
             </label>
             <select
               v-model="sweepTargetAccountIdArs"
-              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              class="ff-input w-full px-3 py-2 text-sm"
             >
               <option value="">Seleccionar cuenta SAVINGS ARS...</option>
               <option v-for="acc in savingsArs" :key="acc.id" :value="acc.id">
                 {{ acc.name }} ({{ formatMoney(acc.balance, 'ARS') }})
               </option>
             </select>
-            <p v-if="savingsArs.length === 0" class="mt-1 text-xs text-rose-700">
+            <p v-if="savingsArs.length === 0" class="mt-1 text-xs text-rose-400">
               Necesitas crear una cuenta de tipo Ahorro (SAVINGS) en ARS.
             </p>
           </div>
 
           <div v-if="preview.operatingBalanceUsd > 0">
-            <label class="mb-1 block text-xs font-semibold text-slate-700">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               Cuenta Ahorro destino USD
             </label>
             <select
               v-model="sweepTargetAccountIdUsd"
-              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              class="ff-input w-full px-3 py-2 text-sm"
             >
               <option value="">Seleccionar cuenta SAVINGS USD...</option>
               <option v-for="acc in savingsUsd" :key="acc.id" :value="acc.id">
                 {{ acc.name }} ({{ formatMoney(acc.balance, 'USD') }})
               </option>
             </select>
-            <p v-if="savingsUsd.length === 0" class="mt-1 text-xs text-rose-700">
+            <p v-if="savingsUsd.length === 0" class="mt-1 text-xs text-rose-400">
               Necesitas crear una cuenta de tipo Ahorro (SAVINGS) en USD.
             </p>
           </div>
@@ -251,11 +252,12 @@ async function submit(): Promise<void> {
         <button
           type="submit"
           :disabled="!canSubmit || store.busyAction"
-          class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+          class="ff-btn-primary w-full px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
         >
           {{ store.busyAction ? 'Cerrando ciclo...' : 'Confirmar Cierre de Ciclo' }}
         </button>
       </form>
     </div>
   </div>
+  </Teleport>
 </template>

@@ -74,15 +74,15 @@
 5. **Cierre de Ciclo:** Vista previa de remanentes operativos → elección explícita entre `ROLLOVER` (arrastrar saldo al siguiente ciclo) o `SWEEP_TO_SAVINGS` (enviar todo el remanente operativo a cuentas `SAVINGS` dejando disponible en 0 para iniciar el próximo ciclo solo con el sueldo entrante).
 
 ## 4. Identidad Visual y Experiencia de Usuario (para `ui-ux-designer`)
-- **Temática / Tono:** Fintech personal moderna, serena, precisa y proactiva ("claridad antes de gastar").
-- **Dispositivos prioritarios:** **Mobile-first** (navegación inferior fija + botón central destacado `+ Gasto`, áreas táctiles cómodas ≥ 44px, sin scroll horizontal) con adaptación fluida a **Desktop** (sidebar lateral + grillas bimoneda).
-- **Paleta y Tipografía:**
-  - Fondo `#f4f6f9`, superficies `#ffffff`, bordes `#e2e8f0`.
-  - Primario / ARS: Teal profundo `#0f766e` (`#115e59` hover).
-  - Acento USD: Azul `#1d4ed8`.
-  - Estados semánticos: Éxito `#15803d`, Alerta `#b45309`, Peligro `#be123c`.
+- **Temática / Tono:** **Obsidian Fintech** — modo oscuro de alto contraste, preciso, moderno y pensado para uso diario tanto en celular como en escritorio ("claridad antes de gastar").
+- **Dispositivos prioritarios:** **Mobile-first** (navegación inferior fija con `safe-area` + botón central destacado `+ Gasto`, modales `.ff-modal-panel` con `max-height: 90dvh` y scroll vertical, vista en cards apiladas para planes en cuotas en móvil, áreas táctiles cómodas ≥ 44px, sin scroll horizontal) con adaptación fluida a **Desktop** (sidebar lateral fija + grillas bimoneda).
+- **Paleta y Tipografía (`color-scheme: dark`):**
+  - Fondo `#090d16`, superficies `#111827` (`.ff-card`) y `#172033` (`.ff-card-subtle`), inputs `#0d1424` (`.ff-input`), texto principal `#f8fafc` y secundario `#94a3b8`, bordes `rgba(255, 255, 255, 0.09)`.
+  - Primario / ARS: Esmeralda `#10b981` (`#34d399` hover, gradiente hero `.ff-hero-ars`).
+  - Acento USD: Sky Blue `#38bdf8` (`#0284c7` sólido en botones, gradiente hero `.ff-hero-usd`).
+  - Estados semánticos: Éxito `#34d399`, Alerta `#fbbf24`, Peligro `#fb7185`.
   - Números monetarios siempre con `font-variant-numeric: tabular-nums`.
-- **Estados de UI:** Skeleton/loading claros, empty states accionables (onboarding guiado para crear cuentas e iniciar el primer ciclo), error states amigables con reintento y toasts de confirmación.
+- **Estados de UI:** Skeleton/loading oscuros, empty states accionables (onboarding guiado para crear cuentas e iniciar el primer ciclo), error states con reintento y toasts oscuros de confirmación.
 
 ## 5. Seguridad y Protección de Datos Sensibles
 > **Regla obligatoria del Template:** Todos los datos sensibles de los usuarios deben almacenarse **encriptados** en reposo (`CryptoService`, AES-256-GCM con IV aleatorio único por operación y comportamiento *fail-closed* si falta `ENCRYPTION_KEY`).
@@ -99,8 +99,10 @@
 | `pay-cycles.json` | `initialRolloverArs`, `initialRolloverUsd`, `salaryAmountArs`, `salaryAmountUsd`, `closingRolloverArs`, `closingRolloverUsd`, `sweptToSavingsArs`, `sweptToSavingsUsd` | — | DTO tipado de ciclo |
 | `cycle-obligations.json` | `estimatedAmount`, `paidAmount` | — | DTO tipado de obligación |
 | `transactions.json` | `amount`, `description`, `exchangeRate` | — | DTO tipado de movimiento |
+| `users.json` | `username` (`enc:v1:...`), `passwordHash` (`scrypt:v1:...` unidireccional) | `usernameBlindIndex` (`HMAC-SHA256`, contexto `auth:username`) | `AuthUserDto` (nunca expone `passwordHash` ni blind index) |
 
 - **Controles adicionales obligatorios:**
+  - Autenticación global obligatoria en `/api/*` (`AuthGuard`, excepciones explícitas con `@Public()` solo en `/health`, `/health/db`, `GET /api/auth/status` y `POST /api/auth/login`), tokens firmados **HS256** (`sub`, `ver`, `iat`, `exp`) revocables instantáneamente al incrementar `tokenVersion` (`change-password` / `logout`), y *rate limiting* por `ip:username` (`8` intentos por ventana de 15 min → `429`).
   - `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })` contra Mass Assignment.
-  - Nunca exponer `ENCRYPTION_KEY` en logs, errores o variables `VITE_*`.
-  - En el frontend: inputs sensibles (`identifier`, `lastFourDigits`) con `type="password"` y botón mostrar/ocultar; prohibido guardar saldos, identificadores o datos financieros sensibles en `localStorage`, `sessionStorage` o query params.
+  - Nunca exponer `ENCRYPTION_KEY`, `JWT_SECRET` ni `AUTH_ADMIN_INITIAL_PASSWORD` en logs, errores o variables `VITE_*`.
+  - En el frontend: inputs sensibles (`identifier`, `lastFourDigits`, contraseñas) con `type="password"` y botón mostrar/ocultar; prohibido guardar saldos, identificadores o datos financieros sensibles en `localStorage`, `sessionStorage` o query params (solo el token de sesión temporal se guarda en `sessionStorage` para sobrevivir recargas de pestaña).

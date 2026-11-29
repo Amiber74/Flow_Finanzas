@@ -61,11 +61,11 @@ async function createQuick(): Promise<void> {
 
 <template>
   <div>
-    <div class="mb-1 flex items-center justify-between gap-2">
-      <span class="block text-xs font-semibold text-slate-600">{{ label }}</span>
+    <div class="mb-1.5 flex items-center justify-between gap-2">
+      <span class="block text-xs font-semibold text-slate-300">{{ label }}</span>
       <button
         type="button"
-        class="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-primary)] hover:underline"
+        class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 hover:underline"
         @click="addingNew = !addingNew"
       >
         <AppIcon :name="addingNew ? 'close' : 'plus'" :size="12" />
@@ -75,20 +75,20 @@ async function createQuick(): Promise<void> {
 
     <div
       v-if="addingNew"
-      class="mb-2 flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50/50 p-1.5"
+      class="mb-2 flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-1.5"
     >
       <input
         v-model="newName"
         type="text"
         maxlength="60"
         placeholder="Ej. Mascotas, Inversiones..."
-        class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[var(--color-primary)]"
+        class="ff-input min-w-0 flex-1 px-2.5 py-1.5 text-xs"
         @keydown.enter.prevent="createQuick"
       />
       <button
         type="button"
         :disabled="!newName.trim() || savingNew"
-        class="rounded-lg bg-[var(--color-primary)] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+        class="ff-btn-primary px-2.5 py-1.5 text-xs disabled:opacity-50"
         @click="createQuick"
       >
         {{ savingNew ? '...' : 'Crear' }}
@@ -103,8 +103,8 @@ async function createQuick(): Promise<void> {
         class="rounded-full border px-3 py-1.5 text-xs font-medium transition"
         :class="
           modelValue.toLowerCase() === cat.name.toLowerCase()
-            ? 'border-[var(--color-primary)] bg-teal-50 font-semibold text-[var(--color-primary)]'
-            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            ? 'border-emerald-500/60 bg-emerald-500/15 font-semibold text-emerald-300'
+            : 'border-white/10 bg-[#0d1424] text-slate-300 hover:border-white/20 hover:bg-[#172033]'
         "
         @click="emit('update:modelValue', cat.name)"
       >
@@ -116,7 +116,7 @@ async function createQuick(): Promise<void> {
       v-else
       :value="modelValue"
       required
-      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]"
+      class="ff-input w-full px-3 py-2 text-sm"
       @change="
         emit('update:modelValue', ($event.target as HTMLSelectElement).value)
       "

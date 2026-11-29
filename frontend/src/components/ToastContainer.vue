@@ -13,12 +13,12 @@ const store = useFinanceStore();
     <div
       v-for="toast in store.toasts"
       :key="toast.id"
-      class="pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg backdrop-blur transition-all"
+      class="pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur transition-all"
       :class="{
-        'border-emerald-200 bg-emerald-50/95 text-emerald-900':
+        'border-emerald-500/40 bg-emerald-950/95 text-emerald-200':
           toast.kind === 'success',
-        'border-rose-200 bg-rose-50/95 text-rose-900': toast.kind === 'error',
-        'border-slate-200 bg-white/95 text-slate-900': toast.kind === 'info',
+        'border-rose-500/40 bg-rose-950/95 text-rose-200': toast.kind === 'error',
+        'border-white/15 bg-slate-900/95 text-slate-100': toast.kind === 'info',
       }"
     >
       <AppIcon
@@ -29,7 +29,7 @@ const store = useFinanceStore();
       <p class="flex-1 font-medium leading-snug">{{ toast.text }}</p>
       <button
         type="button"
-        class="rounded p-0.5 opacity-70 hover:opacity-100"
+        class="rounded p-0.5 opacity-75 hover:opacity-100"
         aria-label="Cerrar notificación"
         @click="store.dismissToast(toast.id)"
       >

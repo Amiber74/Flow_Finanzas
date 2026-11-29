@@ -12,7 +12,7 @@ import {
   PayCycleStatus,
 } from '../../common/domain/finance.types';
 import { roundMoney } from '../../common/domain/money-date.utils';
-import { JsonStorageService } from '../../common/persistence/json-storage.service';
+import { ICollectionStorage } from '../../common/persistence/collection-storage.interface';
 import { CryptoService } from '../../common/security/crypto.service';
 import { IPayCycleRepository } from '../interfaces/pay-cycle-repository.interface';
 
@@ -44,7 +44,7 @@ interface StoredPayCycleRecord {
 @Injectable()
 export class JsonPayCycleRepository implements IPayCycleRepository {
   constructor(
-    private readonly storage: JsonStorageService,
+    private readonly storage: ICollectionStorage,
     private readonly crypto: CryptoService,
   ) {}
 

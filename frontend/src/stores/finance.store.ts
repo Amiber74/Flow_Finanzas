@@ -171,6 +171,21 @@ export const useFinanceStore = defineStore('finance', () => {
     }
   }
 
+  function resetState(): void {
+    dashboard.value = null;
+    accounts.value = [];
+    creditCards.value = [];
+    installmentPlans.value = [];
+    projection.value = null;
+    recurringExpenses.value = [];
+    savingsRules.value = [];
+    categories.value = [];
+    cycles.value = [];
+    transactions.value = [];
+    errorMessage.value = null;
+    quickExpenseModalOpen.value = false;
+  }
+
   return {
     dashboard,
     accounts,
@@ -200,5 +215,6 @@ export const useFinanceStore = defineStore('finance', () => {
     loadPlanData,
     createCategoryQuick,
     runAction,
+    resetState,
   };
 });

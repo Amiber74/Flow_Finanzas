@@ -51,91 +51,88 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-    @click.self="emit('close')"
-  >
-    <div class="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-lg font-bold text-slate-900">Registrar Ingreso Extra</h2>
-        <button
-          type="button"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-          @click="emit('close')"
-        >
-          <AppIcon name="close" :size="20" />
-        </button>
-      </div>
-
-      <form class="space-y-3.5" @submit.prevent="submit">
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-700">
-            Cuenta destino
-          </label>
-          <select
-            v-model="accountId"
-            required
-            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+  <Teleport to="body">
+    <div
+      v-if="open"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      @click.self="emit('close')"
+    >
+      <div
+        class="ff-modal-panel pb-safe w-full max-w-md rounded-t-3xl p-5 sm:rounded-2xl"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-lg font-bold tracking-tight text-slate-50">Registrar Ingreso Extra</h2>
+          <button
+            type="button"
+            class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-200"
+            @click="emit('close')"
           >
-            <option v-for="acc in store.accounts" :key="acc.id" :value="acc.id">
-              {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
-            </option>
-          </select>
+            <AppIcon name="close" :size="20" />
+          </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
+        <form class="space-y-3.5" @submit.prevent="submit">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">Monto</label>
-            <input
-              v-model.number="amount"
-              type="number"
-              step="0.01"
-              min="0.01"
-              required
-              placeholder="0,00"
-              class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
-            />
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
+              Cuenta destino
+            </label>
+            <select v-model="accountId" required class="ff-input">
+              <option v-for="acc in store.accounts" :key="acc.id" :value="acc.id">
+                {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
+              </option>
+            </select>
           </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">Fecha</label>
-            <input
-              v-model="occurredAt"
-              type="date"
-              required
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            />
-          </div>
-        </div>
 
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-700">
-            Descripción
-          </label>
-          <input
-            v-model="description"
-            type="text"
-            required
-            placeholder="Ej. Bono, Reintegro, Venta"
-            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Monto</label>
+              <input
+                v-model.number="amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                placeholder="0,00"
+                class="ff-input tabular-nums font-bold"
+              />
+            </div>
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Fecha</label>
+              <input v-model="occurredAt" type="date" required class="ff-input" />
+            </div>
+          </div>
+
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
+              Descripción
+            </label>
+            <input
+              v-model="description"
+              type="text"
+              required
+              placeholder="Ej. Bono, Reintegro, Venta"
+              class="ff-input"
+            />
+          </div>
+
+          <CategorySelector
+            v-model="category"
+            scope="INCOME"
+            variant="select"
+            label="Categoría de ingreso"
           />
-        </div>
 
-        <CategorySelector
-          v-model="category"
-          scope="INCOME"
-          variant="select"
-          label="Categoría de ingreso"
-        />
-
-        <button
-          type="submit"
-          :disabled="store.busyAction"
-          class="w-full rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
-        >
-          {{ store.busyAction ? 'Guardando...' : 'Acreditar Ingreso' }}
-        </button>
-      </form>
+          <button
+            type="submit"
+            :disabled="store.busyAction"
+            class="ff-btn-primary w-full py-2.5 text-sm"
+          >
+            {{ store.busyAction ? 'Guardando...' : 'Acreditar Ingreso' }}
+          </button>
+        </form>
+      </div>
     </div>
-  </div>
+  </Teleport>
 </template>

@@ -24,7 +24,8 @@ Garantiza la calidad, seguridad, contrato de API y experiencia de uso antes de q
      - Políticas de borrado (lógico vs físico) e integridad referencial.
 
 3. **Revisión Funcional y UI/UX en Frontend:**
-   - Verifica que `frontend` compile (`npm run build`) sin errores de tipos (`vue-tsc`).
+   - Ejecuta `npm.cmd run check:ui` junto a `npm.cmd run build` para verificar que el contrato de clases compartidas (`.ff-*`), `<Teleport to="body">` en overlays, modo oscuro y tipos (`vue-tsc`) pasen sin errores. Compilar TypeScript por sí solo **no basta** como validación visual.
+   - Inspecciona las reglas emitidas en el CSS compilado para clases compartidas (`.ff-*`) y valida en escritorio y viewport móvil (~390px) cada vista y cada modal/drawer tocado: padding legible en inputs y `<select>`, ausencia de overflow horizontal (`scrollWidth <= innerWidth`), `<Teleport to="body">`, foco y estados `:disabled`.
    - Comprueba estados de carga, vacío, error y feedback al usuario, además de diseño responsive y accesibilidad básica.
 
 4. **Auditoría de Ciberseguridad y Cifrado de Datos Sensibles:**

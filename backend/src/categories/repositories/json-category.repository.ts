@@ -4,7 +4,7 @@ import {
   CategoryEntity,
   CategoryScope,
 } from '../../common/domain/finance.types';
-import { JsonStorageService } from '../../common/persistence/json-storage.service';
+import { ICollectionStorage } from '../../common/persistence/collection-storage.interface';
 import { CryptoService } from '../../common/security/crypto.service';
 import { ICategoryRepository } from '../interfaces/category-repository.interface';
 
@@ -39,7 +39,7 @@ const DEFAULT_CATEGORIES: Array<{
 @Injectable()
 export class JsonCategoryRepository implements ICategoryRepository {
   constructor(
-    private readonly storage: JsonStorageService,
+    private readonly storage: ICollectionStorage,
     private readonly _crypto: CryptoService,
   ) {}
 

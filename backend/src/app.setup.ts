@@ -13,7 +13,7 @@ export function setupApplication(
   if (rawCorsOrigin && rawCorsOrigin !== '*') {
     const origins = rawCorsOrigin
       .split(',')
-      .map((origin) => origin.trim())
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
       .filter(Boolean);
     corsOrigin =
       origins.length === 0 ? '*' : origins.length === 1 ? origins[0] : origins;
@@ -22,6 +22,7 @@ export function setupApplication(
   app.enableCors({
     origin: corsOrigin,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   app.useGlobalPipes(
@@ -42,6 +43,8 @@ export function setupApplication(
         'API REST de gestión financiera personal proactiva por ciclo de sueldo (multi-moneda ARS/USD, tarjetas en cuotas y cifrado AES-256-GCM en reposo)',
       )
       .setVersion('1.0.0')
+      .addBearerAuth()
+      .addTag('auth', 'Autenticación de usuario, sesión y cambio de contraseña')
       .addTag('health', 'Verificación de estado de la API')
       .addTag('dashboard', 'Cálculo del Saldo Libre Real, Dinero Físico Total y alertas')
       .addTag('accounts', 'Cuentas, billeteras, efectivo, transferencias y cambio de divisa')

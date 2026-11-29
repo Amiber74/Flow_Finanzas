@@ -5,7 +5,7 @@ import DashboardView from '@/views/DashboardView.vue';
 import PlanView from '@/views/PlanView.vue';
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
@@ -26,6 +26,10 @@ const router = createRouter({
       path: '/plan',
       name: 'plan',
       component: PlanView,
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
     },
   ],
 });

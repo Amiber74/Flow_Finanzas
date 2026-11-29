@@ -13,7 +13,22 @@ import { JsonStorageService } from './common/persistence/json-storage.service';
 describe('Finanzas Flow E2E & Security Audit', () => {
   let app: INestApplication;
   let tempDataDir: string;
+  let authToken = '';
   const originalEnv = { ...process.env };
+
+  const authed = () => {
+    const http = app.getHttpServer();
+    return {
+      get: (url: string) =>
+        request(http).get(url).set('Authorization', `Bearer ${authToken}`),
+      post: (url: string) =>
+        request(http).post(url).set('Authorization', `Bearer ${authToken}`),
+      patch: (url: string) =>
+        request(http).patch(url).set('Authorization', `Bearer ${authToken}`),
+      delete: (url: string) =>
+        request(http).delete(url).set('Authorization', `Bearer ${authToken}`),
+    };
+  };
 
   beforeAll(async () => {
     tempDataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'finanzas-flow-e2e-'));
@@ -22,6 +37,9 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     process.env.SWAGGER_ENABLED = 'true';
     process.env.CORS_ORIGIN = '*';
     process.env.ENCRYPTION_KEY = randomBytes(32).toString('hex');
+    process.env.AUTH_ADMIN_USERNAME = 'admin';
+    process.env.AUTH_ADMIN_INITIAL_PASSWORD = 'TempInitPass123!';
+    process.env.AUTH_TOKEN_TTL_HOURS = '12';
 
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
@@ -49,6 +67,8 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(200);
 
     expect(res.body.info.title).toBe('Finanzas Flow API');
+    expect(res.body.paths['/api/auth/login']).toBeDefined();
+    expect(res.body.paths['/api/auth/change-password']).toBeDefined();
     expect(res.body.paths['/api/dashboard']).toBeDefined();
     expect(res.body.paths['/api/accounts/exchange']).toBeDefined();
     expect(res.body.paths['/api/categories']).toBeDefined();
@@ -57,11 +77,75 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(res.body.paths['/api/transactions/daily-expense']).toBeDefined();
   });
 
-  it('validates card closing day cutoff, year transition in installments, full core loop, currency exchange, cycle close ROLLOVER vs SWEEP_TO_SAVINGS, and encryption at rest', async () => {
+  it('enforces authentication on protected routes, validates login, change-password revoking old session, and encrypts user credentials at rest', async () => {
     const http = app.getHttpServer();
 
+    await request(http).get('/health').expect(200);
+    const statusRes = await request(http).get('/api/auth/status').expect(200);
+    expect(statusRes.body).toEqual({ authEnabled: true, initialized: true });
+
+    await request(http).get('/api/dashboard').expect(401);
+    await request(http).get('/api/accounts').expect(401);
+
+    await request(http)
+      .post('/api/auth/login')
+      .send({ username: 'admin', password: 'WrongPassword!' })
+      .expect(401);
+
+    const loginRes = await request(http)
+      .post('/api/auth/login')
+      .send({ username: 'admin', password: 'TempInitPass123!' })
+      .expect(200);
+
+    const initialToken = loginRes.body.accessToken as string;
+    expect(initialToken).toBeTruthy();
+    expect(loginRes.body.user.username).toBe('admin');
+    expect(loginRes.body.user.mustChangePassword).toBe(true);
+
+    const newPassword = 'NuevaClaveFuerte2026!';
+    const changeRes = await request(http)
+      .post('/api/auth/change-password')
+      .set('Authorization', `Bearer ${initialToken}`)
+      .send({
+        currentPassword: 'TempInitPass123!',
+        newPassword,
+      })
+      .expect(200);
+
+    authToken = changeRes.body.accessToken as string;
+    expect(authToken).toBeTruthy();
+    expect(authToken).not.toBe(initialToken);
+    expect(changeRes.body.user.mustChangePassword).toBe(false);
+
+    // Previous session token must be revoked immediately
+    await request(http)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${initialToken}`)
+      .expect(401);
+
+    const meRes = await request(http)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${authToken}`)
+      .expect(200);
+    expect(meRes.body.username).toBe('admin');
+    expect(meRes.body.mustChangePassword).toBe(false);
+
+    const rawUsers = await fs.readFile(
+      path.join(tempDataDir, 'users.json'),
+      'utf-8',
+    );
+    expect(rawUsers).toContain('scrypt:v1:');
+    expect(rawUsers).toContain('enc:v1:');
+    expect(rawUsers).not.toContain('TempInitPass123!');
+    expect(rawUsers).not.toContain(newPassword);
+    expect(rawUsers).not.toContain('"admin"');
+  });
+
+  it('validates card closing day cutoff, year transition in installments, full core loop, currency exchange, cycle close ROLLOVER vs SWEEP_TO_SAVINGS, and encryption at rest', async () => {
+    const http = authed();
+
     // 1. Create Accounts (ARS + USD, Operating + Savings) with sensitive CBU/Alias
-    const bancoArsRes = await request(http)
+    const bancoArsRes = await http
       .post('/api/accounts')
       .send({
         name: 'Banco Principal',
@@ -76,7 +160,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(bancoArsRes.body.identifier).toBeUndefined();
     expect(bancoArsRes.body.identifierBlindIndex).toBeUndefined();
 
-    const ahorroArsRes = await request(http)
+    const ahorroArsRes = await http
       .post('/api/accounts')
       .send({
         name: 'Caja Ahorro ARS',
@@ -87,7 +171,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(201);
     const ahorroArsId = ahorroArsRes.body.id;
 
-    const efectivoUsdRes = await request(http)
+    const efectivoUsdRes = await http
       .post('/api/accounts')
       .send({
         name: 'Efectivo USD',
@@ -98,7 +182,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(201);
     const efectivoUsdId = efectivoUsdRes.body.id;
 
-    const ahorroUsdRes = await request(http)
+    const ahorroUsdRes = await http
       .post('/api/accounts')
       .send({
         name: 'Ahorro USD',
@@ -110,7 +194,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     const ahorroUsdId = ahorroUsdRes.body.id;
 
     // 2. Reject Mass Assignment (unknown properties)
-    await request(http)
+    await http
       .post('/api/accounts')
       .send({
         name: 'Hacker Account',
@@ -121,7 +205,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(400);
 
     // 3. Create Credit Card (closingDay = 24, dueDay = 5)
-    const cardRes = await request(http)
+    const cardRes = await http
       .post('/api/credit-cards')
       .send({
         name: 'Visa Principal',
@@ -136,18 +220,18 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(cardRes.body.lastFourDigits).toBeUndefined();
 
     // 4. Test closing day cutoff (23 -> current month, 25 -> next month)
-    const prev23 = await request(http)
+    const prev23 = await http
       .get(`/api/credit-cards/${cardId}/preview-billing?purchaseDate=2026-11-23`)
       .expect(200);
     expect(prev23.body.effectiveFirstBillingPeriod).toBe('2026-11');
 
-    const prev25 = await request(http)
+    const prev25 = await http
       .get(`/api/credit-cards/${cardId}/preview-billing?purchaseDate=2026-11-25`)
       .expect(200);
     expect(prev25.body.effectiveFirstBillingPeriod).toBe('2026-12');
 
     // 5. Test 6-installment purchase starting 2026-10 -> projects 4/6, 5/6, 6/6 in Jan/Feb/Mar 2027
-    await request(http)
+    await http
       .post('/api/installments')
       .send({
         creditCardId: cardId,
@@ -162,7 +246,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(201);
 
     // Also add USD subscription on card
-    await request(http)
+    await http
       .post('/api/installments')
       .send({
         creditCardId: cardId,
@@ -177,7 +261,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(201);
 
     // Check Jan/Feb/Mar/Apr 2027 summary & projection timeline
-    const jan2027 = await request(http)
+    const jan2027 = await http
       .get('/api/credit-cards/summary/2027-01')
       .expect(200);
     expect(jan2027.body.totalArs).toBe(30000);
@@ -185,23 +269,23 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(jan2027.body.cards[0].itemsArs[0].label).toBe('4/6');
     expect(jan2027.body.cards[0].itemsArs[0].remainingInstallments).toBe(2);
 
-    const feb2027 = await request(http)
+    const feb2027 = await http
       .get('/api/credit-cards/summary/2027-02')
       .expect(200);
     expect(feb2027.body.cards[0].itemsArs[0].label).toBe('5/6');
 
-    const mar2027 = await request(http)
+    const mar2027 = await http
       .get('/api/credit-cards/summary/2027-03')
       .expect(200);
     expect(mar2027.body.cards[0].itemsArs[0].label).toBe('6/6');
     expect(mar2027.body.cards[0].itemsArs[0].remainingInstallments).toBe(0);
 
-    const apr2027 = await request(http)
+    const apr2027 = await http
       .get('/api/credit-cards/summary/2027-04')
       .expect(200);
     expect(apr2027.body.totalArs).toBe(0);
 
-    const projectionRes = await request(http)
+    const projectionRes = await http
       .get('/api/credit-cards/projection?fromPeriod=2026-10&months=7')
       .expect(200);
     const projByPeriod = new Map<string, { totalArs: number; totalUsd: number }>(
@@ -219,7 +303,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(projByPeriod.get('2027-04')?.totalArs).toBe(0);
 
     // 6. Recurring expenses & Savings rule
-    const alquilerTpl = await request(http)
+    const alquilerTpl = await http
       .post('/api/recurring-expenses')
       .send({
         description: 'Alquiler',
@@ -230,7 +314,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       })
       .expect(201);
 
-    await request(http)
+    await http
       .post('/api/recurring-expenses')
       .send({
         description: 'Luz',
@@ -241,7 +325,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       })
       .expect(201);
 
-    const ruleRes = await request(http)
+    const ruleRes = await http
       .post('/api/savings/rules')
       .send({
         name: 'Fondo Emergencia',
@@ -254,7 +338,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(201);
 
     // 7. Open PayCycle 2026-12 with 1,000,000 ARS salary
-    const cycleRes = await request(http)
+    const cycleRes = await http
       .post('/api/pay-cycles')
       .send({
         period: '2026-12',
@@ -271,22 +355,22 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(cycleRes.body.obligations[0].description).toBe('Alquiler');
 
     // Verify Idempotency on PATCH & sync-obligations, then add new template and sync missing only
-    await request(http)
+    await http
       .patch(`/api/pay-cycles/${cycleId}`)
       .send({ salaryAmountArs: 1000000 })
       .expect(200);
 
-    await request(http)
+    await http
       .post(`/api/pay-cycles/${cycleId}/sync-obligations`)
       .send({})
       .expect(201);
 
-    const afterFirstSync = await request(http)
+    const afterFirstSync = await http
       .get(`/api/pay-cycles/${cycleId}`)
       .expect(200);
     expect(afterFirstSync.body.obligations).toHaveLength(2);
 
-    const internetTpl = await request(http)
+    const internetTpl = await http
       .post('/api/recurring-expenses')
       .send({
         description: 'Internet',
@@ -297,18 +381,18 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       })
       .expect(201);
 
-    await request(http)
+    await http
       .post(`/api/pay-cycles/${cycleId}/sync-obligations`)
       .send({})
       .expect(201);
 
-    const afterSecondSync = await request(http)
+    const afterSecondSync = await http
       .get(`/api/pay-cycles/${cycleId}`)
       .expect(200);
     expect(afterSecondSync.body.obligations).toHaveLength(3);
 
     // 8. Pay Yourself First: Separate 200,000 ARS into savings
-    await request(http)
+    await http
       .post('/api/savings/allocate')
       .send({
         savingsRuleId: ruleRes.body.id,
@@ -324,7 +408,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     const luzOb = afterSecondSync.body.obligations.find(
       (o: { description: string }) => o.description === 'Luz',
     );
-    await request(http)
+    await http
       .patch(`/api/pay-cycles/${cycleId}/obligations/${luzOb.id}/pay`)
       .send({
         accountId: bancoArsId,
@@ -334,7 +418,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(200);
 
     // 10. Daily expense on account (5,000 ARS) + Daily expense on credit card 1/1 (10,000 ARS on 2026-12-10 -> enters 2026-12)
-    await request(http)
+    await http
       .post('/api/transactions/daily-expense')
       .send({
         amount: 5000,
@@ -346,7 +430,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       })
       .expect(201);
 
-    const cardDaily = await request(http)
+    const cardDaily = await http
       .post('/api/transactions/daily-expense')
       .send({
         amount: 10000,
@@ -360,7 +444,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(cardDaily.body.firstBillingPeriod).toBe('2026-12');
 
     // 11. Currency Exchange: 120,000 ARS -> 100 USD (rate 1200)
-    await request(http)
+    await http
       .post('/api/accounts/exchange')
       .send({
         sourceAccountId: bancoArsId,
@@ -372,19 +456,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(201);
 
     // Check Dashboard Master Formula
-    // ARS:
-    //   Banco ARS: 50000 + 1000000 - 200000 - 30000 - 5000 - 120000 = 695000
-    //   Ahorro ARS: 200000
-    //   Total Physical ARS: 895000
-    //   Obligations pending: Alquiler (300000) + Internet (15000) = 315000
-    //   Cards 2026-12 ARS: Zapatillas 3/6 (30000) + Daily 1/1 (10000) = 40000
-    //   Real Free Balance ARS = (50000 + 1000000 - 120000) - (200000 + 30000 + 315000 + 40000 + 5000) = 340000
-    // USD:
-    //   Efectivo USD: 100 + 100 = 200
-    //   Cards 2026-12 USD: Cloud AI Pro = 20
-    //   Real Free Balance USD = (100 + 100) - 20 = 180
-    //   Income & Daily Expense MUST NOT be inflated by Exchange!
-    const dashRes = await request(http).get('/api/dashboard').expect(200);
+    const dashRes = await http.get('/api/dashboard').expect(200);
     const ars = dashRes.body.currencies.ARS;
     const usd = dashRes.body.currencies.USD;
 
@@ -411,7 +483,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       (o: { recurringExpenseId: string | null }) =>
         o.recurringExpenseId === internetTpl.body.id,
     );
-    await request(http)
+    await http
       .patch(`/api/pay-cycles/${cycleId}/obligations/${alquilerOb.id}/pay`)
       .send({
         accountId: bancoArsId,
@@ -420,7 +492,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       })
       .expect(200);
 
-    await request(http)
+    await http
       .patch(`/api/pay-cycles/${cycleId}/obligations/${internetOb.id}/pay`)
       .send({
         accountId: bancoArsId,
@@ -430,7 +502,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(200);
 
     // Pay card statements for 2026-12
-    await request(http)
+    await http
       .post(`/api/credit-cards/${cardId}/pay-statement`)
       .send({
         period: '2026-12',
@@ -440,7 +512,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       })
       .expect(201);
 
-    await request(http)
+    await http
       .post(`/api/credit-cards/${cardId}/pay-statement`)
       .send({
         period: '2026-12',
@@ -450,16 +522,15 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       })
       .expect(201);
 
-    // Verify dashboard after paying statements: totalPhysicalBalance drops, realFreeBalance remains identical (no double deduction)
-    const dashAfterCardPay = await request(http).get('/api/dashboard').expect(200);
+    // Verify dashboard after paying statements
+    const dashAfterCardPay = await http.get('/api/dashboard').expect(200);
     expect(dashAfterCardPay.body.currencies.ARS.totalPhysicalBalance).toBe(540000);
     expect(dashAfterCardPay.body.currencies.ARS.realFreeBalance).toBe(340000);
     expect(dashAfterCardPay.body.currencies.USD.totalPhysicalBalance).toBe(180);
     expect(dashAfterCardPay.body.currencies.USD.realFreeBalance).toBe(180);
 
     // 13. Close Cycle Path 1: ROLLOVER
-    // Remaining operating: ARS = 695000 - 300000 - 15000 - 40000 = 340000; USD = 200 - 20 = 180
-    const closeRollover = await request(http)
+    const closeRollover = await http
       .post(`/api/pay-cycles/${cycleId}/close`)
       .send({
         closeAction: 'ROLLOVER',
@@ -470,8 +541,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(closeRollover.body.closingRolloverArs).toBe(340000);
     expect(closeRollover.body.closingRolloverUsd).toBe(180);
 
-    // Open 2027-01 -> must inherit 340000 ARS & 180 USD initialRollover
-    const cycle202701 = await request(http)
+    const cycle202701 = await http
       .post('/api/pay-cycles')
       .send({
         period: '2027-01',
@@ -484,7 +554,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(cycle202701.body.cycle.initialRolloverUsd).toBe(180);
 
     // 14. Test Cycle Close Path 2: SWEEP_TO_SAVINGS -> next cycle starts at 0 rollover
-    const closeSweep = await request(http)
+    const closeSweep = await http
       .post(`/api/pay-cycles/${cycle202701.body.cycle.id}/close`)
       .send({
         closeAction: 'SWEEP_TO_SAVINGS',
@@ -497,7 +567,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(closeSweep.body.sweptToSavingsArs).toBe(1340000);
     expect(closeSweep.body.sweptToSavingsUsd).toBe(180);
 
-    const cycle202702 = await request(http)
+    const cycle202702 = await http
       .post('/api/pay-cycles')
       .send({
         period: '2027-02',
@@ -510,9 +580,9 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(cycle202702.body.cycle.initialRolloverUsd).toBe(0);
 
     // 14B. Cross-Currency Savings / Dolarización (ARS -> USD SAVINGS account)
-    const dashBeforeUsdSave = await request(http).get('/api/dashboard').expect(200);
+    const dashBeforeUsdSave = await http.get('/api/dashboard').expect(200);
 
-    const usdRuleRes = await request(http)
+    const usdRuleRes = await http
       .post('/api/savings/rules')
       .send({
         name: 'Inversiones USD',
@@ -525,7 +595,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       .expect(201);
     expect(usdRuleRes.body.targetCurrency).toBe('USD');
 
-    const dashWithUsdRule = await request(http).get('/api/dashboard').expect(200);
+    const dashWithUsdRule = await http.get('/api/dashboard').expect(200);
     const usdRuleStatus = dashWithUsdRule.body.savingsRulesStatus.find(
       (r: { id: string }) => r.id === usdRuleRes.body.id,
     );
@@ -534,8 +604,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(usdRuleStatus.targetAccountName).toBe('Ahorro USD');
     expect(usdRuleStatus.suggestedAmount).toBe(240000);
 
-    // Reject cross-currency savings allocation without exchangeRate or targetAmount
-    await request(http)
+    await http
       .post('/api/savings/allocate')
       .send({
         savingsRuleId: usdRuleRes.body.id,
@@ -546,7 +615,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       })
       .expect(400);
 
-    const allocUsdRes = await request(http)
+    const allocUsdRes = await http
       .post('/api/savings/allocate')
       .send({
         savingsRuleId: usdRuleRes.body.id,
@@ -565,7 +634,7 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(allocUsdRes.body.exchangeRate).toBe(1200);
     expect(allocUsdRes.body.exchangeGroupId).toBeTruthy();
 
-    const dashAfterUsdSave = await request(http).get('/api/dashboard').expect(200);
+    const dashAfterUsdSave = await http.get('/api/dashboard').expect(200);
     expect(dashAfterUsdSave.body.currencies.ARS.spendingAccountsBalance).toBe(
       760000,
     );
@@ -606,8 +675,8 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(rawAllocations).not.toContain('1200');
     expect(rawAllocations).toContain('enc:v1:');
 
-    // 14C. Categories Module (auto-seed, create, duplicate 409, update, archive)
-    const expCats = await request(http)
+    // 14C. Categories Module
+    const expCats = await http
       .get('/api/categories?scope=EXPENSE')
       .expect(200);
     const expCatNames = expCats.body.map((c: { name: string }) => c.name);
@@ -615,41 +684,41 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     expect(expCatNames).toContain('Vivienda');
     expect(expCatNames).toContain('Servicios');
 
-    const incCats = await request(http)
+    const incCats = await http
       .get('/api/categories?scope=INCOME')
       .expect(200);
     expect(incCats.body.map((c: { name: string }) => c.name)).toContain(
       'Ingreso Extra',
     );
 
-    const customCat = await request(http)
+    const customCat = await http
       .post('/api/categories')
       .send({ name: 'Mascotas', scope: 'EXPENSE', color: 'teal' })
       .expect(201);
 
-    await request(http)
+    await http
       .post('/api/categories')
       .send({ name: 'mascotas', scope: 'EXPENSE' })
       .expect(409);
 
-    const renamedCat = await request(http)
+    const renamedCat = await http
       .patch(`/api/categories/${customCat.body.id}`)
       .send({ name: 'Veterinaria' })
       .expect(200);
     expect(renamedCat.body.name).toBe('Veterinaria');
 
-    await request(http)
+    await http
       .delete(`/api/categories/${customCat.body.id}`)
       .expect(200);
 
-    const expCatsAfter = await request(http)
+    const expCatsAfter = await http
       .get('/api/categories?scope=EXPENSE')
       .expect(200);
     expect(
       expCatsAfter.body.map((c: { name: string }) => c.name),
     ).not.toContain('Veterinaria');
 
-    // 15. Security Audit: verify JSON files at rest have AES-256-GCM enc:v1:, distinct IVs for same plaintext, and NO plaintext secrets/amounts
+    // 15. Security Audit: verify JSON files at rest have AES-256-GCM enc:v1:
     const rawAccounts = await fs.readFile(
       path.join(tempDataDir, 'accounts.json'),
       'utf-8',
@@ -662,12 +731,11 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       id: string;
       balance: string;
     }>;
-    // efectivoUsdId and bancoArsId both were zeroed by SWEEP_TO_SAVINGS before cycle 2027-02; compare encrypted ciphertexts of same plaintext (0) between efectivoUsd and a new 0 account or two zero balances
-    const zeroAcc1 = await request(http)
+    const zeroAcc1 = await http
       .post('/api/accounts')
       .send({ name: 'Zero 1', type: 'CASH', currency: 'ARS', balance: 0 })
       .expect(201);
-    const zeroAcc2 = await request(http)
+    const zeroAcc2 = await http
       .post('/api/accounts')
       .send({ name: 'Zero 2', type: 'CASH', currency: 'ARS', balance: 0 })
       .expect(201);
@@ -707,6 +775,6 @@ describe('Finanzas Flow E2E & Security Audit', () => {
 
     const storage = app.get(JsonStorageService);
     expect(storage).toBeDefined();
-    await request(http).get('/api/accounts').expect(500);
+    await http.get('/api/accounts').expect(500);
   });
 });

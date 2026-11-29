@@ -329,3 +329,16 @@ export interface ClosePreview {
   unpaidCardsArs: number;
   unpaidCardsUsd: number;
 }
+
+export interface AuthUser {
+  id: string;
+  username: string;
+  mustChangePassword: boolean;
+  lastLoginAt: string | null;
+}
+
+export interface AuthSessionResponse {
+  accessToken: string;
+  expiresAt: string;
+  user: AuthUser;
+}

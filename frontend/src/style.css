@@ -1,24 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --color-bg: #f4f6f9;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-primary-soft: #ccfbf1;
-  --color-usd: #1d4ed8;
-  --color-usd-soft: #dbeafe;
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-danger: #be123c;
+  --color-bg: #090d16;
+  --color-surface: #111827;
+  --color-surface-subtle: #172033;
+  --color-input-bg: #0d1424;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-text: #f8fafc;
+  --color-text-muted: #94a3b8;
+  --color-primary: #10b981;
+  --color-primary-hover: #34d399;
+  --color-primary-fg: #042f2e;
+  --color-usd: #38bdf8;
+  --color-usd-solid: #0284c7;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #fb7185;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
 }
 
 html,
@@ -32,10 +38,149 @@ body {
   overflow-x: hidden;
 }
 
+select option {
+  background-color: #111827;
+  color: #f8fafc;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .ff-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1.125rem;
+    box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.7);
+  }
+
+  .ff-card-subtle {
+    background-color: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+    border-radius: 0.875rem;
+  }
+
+  .ff-hero-ars {
+    background: linear-gradient(135deg, #0f172a 0%, #092522 100%);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 1.125rem;
+    box-shadow: 0 12px 32px -12px rgba(16, 185, 129, 0.16);
+  }
+
+  .ff-hero-usd {
+    background: linear-gradient(135deg, #0f172a 0%, #0b1f3a 100%);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 1.125rem;
+    box-shadow: 0 12px 32px -12px rgba(56, 189, 248, 0.16);
+  }
+
+  .ff-modal-panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    max-height: 90dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  .ff-input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    background-color: var(--color-input-bg);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--color-text);
+    border-radius: 0.75rem;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ff-input::placeholder {
+    color: #64748b;
+  }
+
+  .ff-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  }
+
+  .ff-input:disabled {
+    opacity: 0.6;
+  }
+
+  .ff-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 1rem;
+    cursor: pointer;
+    background-color: var(--color-primary);
+    color: var(--color-primary-fg);
+    font-weight: 700;
+    border-radius: 0.75rem;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .ff-btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+  }
+
+  .ff-btn-usd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 1rem;
+    cursor: pointer;
+    background-color: var(--color-usd-solid);
+    color: #f8fafc;
+    font-weight: 700;
+    border-radius: 0.75rem;
+    transition: opacity 0.15s ease;
+  }
+
+  .ff-btn-usd:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  .ff-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 1rem;
+    cursor: pointer;
+    background-color: var(--color-surface-subtle);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    font-weight: 600;
+    border-radius: 0.75rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ff-btn-secondary:hover:not(:disabled) {
+    background-color: #1e293b;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .ff-btn-primary:disabled,
+  .ff-btn-usd:disabled,
+  .ff-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }

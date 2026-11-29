@@ -69,82 +69,83 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-    @click.self="emit('close')"
-  >
+  <Teleport to="body">
     <div
-      class="w-full max-w-lg rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl"
-      role="dialog"
-      aria-modal="true"
+      v-if="open"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      @click.self="emit('close')"
     >
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">
-            Cobrar Sueldo y Abrir Ciclo
-          </h2>
-          <p class="text-xs text-slate-500">
-            Acredita tu ingreso, clona tus gastos fijos y calcula tu Saldo Libre Real.
-          </p>
+      <div
+        class="ff-modal-panel pb-safe w-full max-w-lg rounded-t-2xl p-5 sm:rounded-2xl"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-slate-50">
+              Cobrar Sueldo y Abrir Ciclo
+            </h2>
+            <p class="text-xs text-slate-400">
+              Acredita tu ingreso, clona tus gastos fijos y calcula tu Saldo Libre Real.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-100"
+            @click="emit('close')"
+          >
+            <AppIcon name="close" :size="20" />
+          </button>
         </div>
-        <button
-          type="button"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-          @click="emit('close')"
-        >
-          <AppIcon name="close" :size="20" />
-        </button>
-      </div>
 
-      <form class="space-y-4" @submit.prevent="submit">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">
-              Período del ciclo
-            </label>
-            <input
-              v-model="period"
-              type="month"
-              required
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]"
-            />
+        <form class="space-y-4" @submit.prevent="submit">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
+                Período del ciclo
+              </label>
+              <input
+                v-model="period"
+                type="month"
+                required
+                class="ff-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
+                Fecha de cobro
+              </label>
+              <input
+                v-model="startDate"
+                type="date"
+                required
+                class="ff-input w-full px-3 py-2 text-sm"
+              />
+            </div>
           </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">
-              Fecha de cobro
-            </label>
-            <input
-              v-model="startDate"
-              type="date"
-              required
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]"
-            />
-          </div>
-        </div>
 
         <!-- Sueldo ARS -->
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-          <p class="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--color-primary)]">
+        <div class="ff-card-subtle p-3.5">
+          <p class="mb-2 text-xs font-bold uppercase tracking-wide text-emerald-400">
             Sueldo en Pesos (ARS)
           </p>
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs text-slate-600">Monto ARS</label>
+              <label class="mb-1 block text-xs text-slate-400">Monto ARS</label>
               <input
                 v-model.number="salaryAmountArs"
                 type="number"
                 min="0"
                 step="0.01"
                 placeholder="0,00"
-                class="tabular-nums w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-[var(--color-primary)]"
+                class="ff-input tabular-nums w-full px-3 py-2 text-sm font-semibold"
               />
             </div>
             <div>
-              <label class="mb-1 block text-xs text-slate-600">Cuenta sueldo ARS</label>
+              <label class="mb-1 block text-xs text-slate-400">Cuenta sueldo ARS</label>
               <select
                 v-model="salaryAccountIdArs"
-                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--color-primary)]"
+                class="ff-input w-full px-3 py-2 text-sm"
               >
                 <option value="">Seleccionar cuenta...</option>
                 <option v-for="acc in operatingArs" :key="acc.id" :value="acc.id">
@@ -156,27 +157,27 @@ async function submit(): Promise<void> {
         </div>
 
         <!-- Sueldo USD -->
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-          <p class="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--color-usd)]">
+        <div class="ff-card-subtle p-3.5">
+          <p class="mb-2 text-xs font-bold uppercase tracking-wide text-sky-400">
             Sueldo en Dólares (USD) — Opcional
           </p>
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs text-slate-600">Monto USD</label>
+              <label class="mb-1 block text-xs text-slate-400">Monto USD</label>
               <input
                 v-model.number="salaryAmountUsd"
                 type="number"
                 min="0"
                 step="0.01"
                 placeholder="0,00"
-                class="tabular-nums w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-[var(--color-usd)]"
+                class="ff-input tabular-nums w-full px-3 py-2 text-sm font-semibold"
               />
             </div>
             <div>
-              <label class="mb-1 block text-xs text-slate-600">Cuenta sueldo USD</label>
+              <label class="mb-1 block text-xs text-slate-400">Cuenta sueldo USD</label>
               <select
                 v-model="salaryAccountIdUsd"
-                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--color-usd)]"
+                class="ff-input w-full px-3 py-2 text-sm"
               >
                 <option value="">Seleccionar cuenta...</option>
                 <option v-for="acc in operatingUsd" :key="acc.id" :value="acc.id">
@@ -190,11 +191,12 @@ async function submit(): Promise<void> {
         <button
           type="submit"
           :disabled="!canSubmit || store.busyAction"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+          class="ff-btn-primary flex w-full items-center justify-center gap-2 px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
         >
           {{ store.busyAction ? 'Iniciando ciclo...' : 'Confirmar Cobro y Abrir Ciclo' }}
         </button>
       </form>
+      </div>
     </div>
-  </div>
+  </Teleport>
 </template>

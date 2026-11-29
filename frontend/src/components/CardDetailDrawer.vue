@@ -63,51 +63,52 @@ async function confirmPay(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="card"
-    class="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-xs"
-    @click.self="emit('close')"
-  >
+  <Teleport to="body">
     <div
-      class="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl"
+      v-if="card"
+      class="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
+      @click.self="emit('close')"
+    >
+    <div
+      class="flex h-full w-full max-w-lg flex-col border-l border-white/10 bg-[#111827] text-slate-100 shadow-2xl"
       role="dialog"
       aria-modal="true"
     >
-      <div class="flex items-start justify-between border-b border-slate-200 p-5">
+      <div class="flex items-start justify-between border-b border-white/10 p-5">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-[var(--color-primary)]">
+          <p class="text-xs font-semibold uppercase tracking-wide text-emerald-400">
             Resumen {{ formatPeriodLabel(card.period) }}
           </p>
-          <h2 class="text-lg font-bold text-slate-900">
+          <h2 class="text-lg font-bold tracking-tight text-slate-50">
             {{ card.cardName }} ({{ card.maskedCard }})
           </h2>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-400">
             Cierre día {{ card.closingDay }} · Vencimiento {{ formatShortDate(card.dueDate) }}
           </p>
         </div>
         <button
           type="button"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+          class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-200"
           @click="emit('close')"
         >
           <AppIcon name="close" :size="20" />
         </button>
       </div>
 
-      <div class="flex-1 space-y-5 overflow-y-auto p-5">
+      <div class="pb-safe flex-1 space-y-5 overflow-y-auto p-5">
         <!-- Totales ARS / USD -->
         <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div class="ff-card-subtle p-3.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500">Total ARS</span>
+              <span class="text-xs font-semibold text-slate-400">Total ARS</span>
               <span
                 class="rounded-full px-2 py-0.5 text-[10px] font-bold"
                 :class="
                   card.isPaidArs
-                    ? 'bg-emerald-100 text-emerald-800'
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25'
                     : card.unpaidArs > 0
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-slate-200 text-slate-600'
+                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25'
+                      : 'bg-white/10 text-slate-400'
                 "
               >
                 {{
@@ -119,30 +120,30 @@ async function confirmPay(): Promise<void> {
                 }}
               </span>
             </div>
-            <p class="tabular-nums mt-1 text-lg font-bold text-slate-900">
+            <p class="tabular-nums mt-1 text-lg font-bold text-slate-50">
               {{ formatMoney(card.effectiveArs, 'ARS') }}
             </p>
             <button
               v-if="card.unpaidArs > 0 && !card.paymentArs"
               type="button"
-              class="mt-2 w-full rounded-lg bg-[var(--color-primary)] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)]"
+              class="ff-btn-primary mt-2 w-full py-1.5 text-xs"
               @click="startPay('ARS')"
             >
               Pagar resumen ARS
             </button>
           </div>
 
-          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div class="ff-card-subtle p-3.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500">Total USD</span>
+              <span class="text-xs font-semibold text-slate-400">Total USD</span>
               <span
                 class="rounded-full px-2 py-0.5 text-[10px] font-bold"
                 :class="
                   card.isPaidUsd
-                    ? 'bg-emerald-100 text-emerald-800'
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25'
                     : card.unpaidUsd > 0
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-slate-200 text-slate-600'
+                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/25'
+                      : 'bg-white/10 text-slate-400'
                 "
               >
                 {{
@@ -154,13 +155,13 @@ async function confirmPay(): Promise<void> {
                 }}
               </span>
             </div>
-            <p class="tabular-nums mt-1 text-lg font-bold text-[var(--color-usd)]">
+            <p class="tabular-nums mt-1 text-lg font-bold text-sky-400">
               {{ formatMoney(card.effectiveUsd, 'USD') }}
             </p>
             <button
               v-if="card.unpaidUsd > 0 && !card.paymentUsd"
               type="button"
-              class="mt-2 w-full rounded-lg bg-[var(--color-usd)] px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-95"
+              class="ff-btn-usd mt-2 w-full py-1.5 text-xs"
               @click="startPay('USD')"
             >
               Pagar resumen USD
@@ -171,19 +172,15 @@ async function confirmPay(): Promise<void> {
         <!-- Form inline de pago -->
         <form
           v-if="payingCurrency"
-          class="space-y-3 rounded-xl border border-teal-200 bg-teal-50/50 p-4"
+          class="space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4"
           @submit.prevent="confirmPay"
         >
-          <p class="text-xs font-bold text-slate-900">
+          <p class="text-xs font-bold text-emerald-300">
             Confirmar pago de resumen en {{ payingCurrency }}
           </p>
           <div>
-            <label class="mb-1 block text-xs text-slate-600">Cuenta de pago</label>
-            <select
-              v-model="payAccountId"
-              required
-              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-            >
+            <label class="mb-1 block text-xs font-medium text-slate-300">Cuenta de pago</label>
+            <select v-model="payAccountId" required class="ff-input">
               <option value="">Seleccionar cuenta {{ payingCurrency }}...</option>
               <option v-for="acc in accountsForPaying" :key="acc.id" :value="acc.id">
                 {{ acc.name }} ({{ formatMoney(acc.balance, acc.currency) }})
@@ -191,27 +188,27 @@ async function confirmPay(): Promise<void> {
             </select>
           </div>
           <div>
-            <label class="mb-1 block text-xs text-slate-600">Monto pagado</label>
+            <label class="mb-1 block text-xs font-medium text-slate-300">Monto pagado</label>
             <input
               v-model.number="payAmount"
               type="number"
               step="0.01"
               min="0.01"
               required
-              class="tabular-nums w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold"
+              class="ff-input tabular-nums font-bold"
             />
           </div>
           <div class="flex gap-2">
             <button
               type="submit"
               :disabled="!payAccountId || store.busyAction"
-              class="flex-1 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-white"
+              class="ff-btn-primary flex-1 py-2 text-xs"
             >
               Confirmar Pago
             </button>
             <button
               type="button"
-              class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"
+              class="ff-btn-secondary px-3 py-2 text-xs"
               @click="payingCurrency = null"
             >
               Cancelar
@@ -221,30 +218,30 @@ async function confirmPay(): Promise<void> {
 
         <!-- Desglose ARS -->
         <div v-if="card.itemsArs.length > 0">
-          <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+          <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
             Detalle en Pesos (ARS)
           </h3>
-          <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200">
+          <ul class="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#172033]">
             <li
               v-for="item in card.itemsArs"
               :key="item.planId"
               class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
             >
               <div class="min-w-0">
-                <p class="truncate font-semibold text-slate-900">
-                  <span class="mr-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-700">
+                <p class="truncate font-semibold text-slate-100">
+                  <span class="mr-1.5 rounded bg-white/10 px-1.5 py-0.5 text-xs font-bold text-slate-200">
                     {{ item.label }}
                   </span>
                   {{ item.description }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-400">
                   {{ item.category }} · Compra {{ formatShortDate(item.purchaseDate) }}
                   <span v-if="item.remainingInstallments !== null">
                     · Restan {{ item.remainingInstallments }} cuotas
                   </span>
                 </p>
               </div>
-              <span class="tabular-nums shrink-0 font-bold text-slate-900">
+              <span class="tabular-nums shrink-0 font-bold text-slate-50">
                 {{ formatMoney(item.amount, 'ARS') }}
               </span>
             </li>
@@ -253,30 +250,30 @@ async function confirmPay(): Promise<void> {
 
         <!-- Desglose USD -->
         <div v-if="card.itemsUsd.length > 0">
-          <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--color-usd)]">
+          <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-sky-400">
             Detalle en Dólares (USD)
           </h3>
-          <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200">
+          <ul class="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#172033]">
             <li
               v-for="item in card.itemsUsd"
               :key="item.planId"
               class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
             >
               <div class="min-w-0">
-                <p class="truncate font-semibold text-slate-900">
-                  <span class="mr-1.5 rounded bg-blue-50 px-1.5 py-0.5 text-xs font-bold text-[var(--color-usd)]">
+                <p class="truncate font-semibold text-slate-100">
+                  <span class="mr-1.5 rounded border border-sky-500/25 bg-sky-500/15 px-1.5 py-0.5 text-xs font-bold text-sky-300">
                     {{ item.label }}
                   </span>
                   {{ item.description }}
                 </p>
-                <p class="text-xs text-slate-500">
+                <p class="text-xs text-slate-400">
                   {{ item.category }} · Compra {{ formatShortDate(item.purchaseDate) }}
                   <span v-if="item.remainingInstallments !== null">
                     · Restan {{ item.remainingInstallments }} cuotas
                   </span>
                 </p>
               </div>
-              <span class="tabular-nums shrink-0 font-bold text-[var(--color-usd)]">
+              <span class="tabular-nums shrink-0 font-bold text-sky-400">
                 {{ formatMoney(item.amount, 'USD') }}
               </span>
             </li>
@@ -285,11 +282,12 @@ async function confirmPay(): Promise<void> {
 
         <div
           v-if="card.itemsArs.length === 0 && card.itemsUsd.length === 0"
-          class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500"
+          class="rounded-xl border border-dashed border-white/15 p-6 text-center text-sm text-slate-400"
         >
           No hay cuotas ni suscripciones imputadas en este período.
         </div>
       </div>
     </div>
   </div>
+  </Teleport>
 </template>

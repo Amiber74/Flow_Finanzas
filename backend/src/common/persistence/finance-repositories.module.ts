@@ -1,5 +1,4 @@
 import { Global, Module } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { ACCOUNT_REPOSITORY } from '../../accounts/interfaces/account-repository.interface';
 import { JsonAccountRepository } from '../../accounts/repositories/json-account.repository';
 import { CATEGORY_REPOSITORY } from '../../categories/interfaces/category-repository.interface';
@@ -23,87 +22,73 @@ import { JsonSavingsRuleRepository } from '../../savings/repositories/json-savin
 import { TRANSACTION_REPOSITORY } from '../../transactions/interfaces/transaction-repository.interface';
 import { JsonTransactionRepository } from '../../transactions/repositories/json-transaction.repository';
 import { CryptoService } from '../security/crypto.service';
-import { JsonStorageService } from './json-storage.service';
+import {
+  COLLECTION_STORAGE,
+  ICollectionStorage,
+} from './collection-storage.interface';
 
-function ensureJsonDriver(configService: ConfigService): void {
-  const driver = (configService.get<string>('DB_DRIVER') || 'json')
-    .trim()
-    .toLowerCase();
-  if (driver !== 'json') {
-    throw new Error(
-      `DB_DRIVER="${driver}" aún no tiene adaptador configurado. Usa DB_DRIVER=json.`,
-    );
-  }
-}
-
-function jsonRepoFactory<T>(
-  RepoClass: new (storage: JsonStorageService, crypto: CryptoService) => T,
+function repoFactory<T>(
+  RepoClass: new (storage: ICollectionStorage, crypto: CryptoService) => T,
 ) {
-  return (
-    configService: ConfigService,
-    storage: JsonStorageService,
-    crypto: CryptoService,
-  ): T => {
-    ensureJsonDriver(configService);
-    return new RepoClass(storage, crypto);
-  };
+  return (storage: ICollectionStorage, crypto: CryptoService): T =>
+    new RepoClass(storage, crypto);
 }
 
 const repositoryProviders = [
   {
     provide: ACCOUNT_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonAccountRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonAccountRepository),
   },
   {
     provide: TRANSACTION_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonTransactionRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonTransactionRepository),
   },
   {
     provide: CREDIT_CARD_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonCreditCardRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonCreditCardRepository),
   },
   {
     provide: INSTALLMENT_PLAN_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonInstallmentPlanRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonInstallmentPlanRepository),
   },
   {
     provide: CARD_STATEMENT_PAYMENT_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonCardStatementPaymentRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonCardStatementPaymentRepository),
   },
   {
     provide: RECURRING_EXPENSE_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonRecurringExpenseRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonRecurringExpenseRepository),
   },
   {
     provide: SAVINGS_RULE_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonSavingsRuleRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonSavingsRuleRepository),
   },
   {
     provide: SAVINGS_ALLOCATION_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonSavingsAllocationRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonSavingsAllocationRepository),
   },
   {
     provide: PAY_CYCLE_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonPayCycleRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonPayCycleRepository),
   },
   {
     provide: CYCLE_OBLIGATION_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonCycleObligationRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonCycleObligationRepository),
   },
   {
     provide: CATEGORY_REPOSITORY,
-    inject: [ConfigService, JsonStorageService, CryptoService],
-    useFactory: jsonRepoFactory(JsonCategoryRepository),
+    inject: [COLLECTION_STORAGE, CryptoService],
+    useFactory: repoFactory(JsonCategoryRepository),
   },
 ];
 

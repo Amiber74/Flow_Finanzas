@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AccountsModule } from './accounts/accounts.module';
+import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
 import { FinanceRepositoriesModule } from './common/persistence/finance-repositories.module';
 import { PersistenceModule } from './common/persistence/persistence.module';
@@ -21,6 +22,7 @@ import { TransactionsModule } from './transactions/transactions.module';
     PersistenceModule,
     SecurityModule,
     FinanceRepositoriesModule,
+    AuthModule,
     HealthModule,
     AccountsModule,
     CategoriesModule,

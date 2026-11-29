@@ -83,133 +83,128 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-    @click.self="emit('close')"
-  >
-    <div class="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl">
-      <div class="mb-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Cambio de Divisa (ARS ↔ USD)</h2>
-          <p class="text-xs text-slate-500">
-            Convierte saldo entre cuentas sin inflar ingresos ni gastos del ciclo.
-          </p>
+  <Teleport to="body">
+    <div
+      v-if="open"
+      class="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      @click.self="emit('close')"
+    >
+      <div
+        class="ff-modal-panel pb-safe w-full max-w-md rounded-t-3xl p-5 sm:rounded-2xl"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold tracking-tight text-slate-50">
+              Cambio de Divisa (ARS ↔ USD)
+            </h2>
+            <p class="text-xs text-slate-400">
+              Convierte saldo entre cuentas sin inflar ingresos ni gastos del ciclo.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-slate-200"
+            @click="emit('close')"
+          >
+            <AppIcon name="close" :size="20" />
+          </button>
         </div>
-        <button
-          type="button"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-          @click="emit('close')"
-        >
-          <AppIcon name="close" :size="20" />
-        </button>
+
+        <form class="space-y-3.5" @submit.prevent="submit">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
+              Cuenta origen (se debita)
+            </label>
+            <select v-model="sourceAccountId" required class="ff-input">
+              <option v-for="acc in store.accounts" :key="acc.id" :value="acc.id">
+                {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
+              Cuenta destino (se acredita)
+            </label>
+            <select v-model="targetAccountId" required class="ff-input">
+              <option value="">Seleccionar cuenta en moneda opuesta...</option>
+              <option v-for="acc in targetAccounts" :key="acc.id" :value="acc.id">
+                {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
+              </option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
+                Monto origen ({{ sourceAccount?.currency ?? 'ARS' }})
+              </label>
+              <input
+                v-model.number="sourceAmount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                class="ff-input tabular-nums font-bold"
+              />
+            </div>
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
+                Tipo de cambio (ARS / USD)
+              </label>
+              <input
+                v-model.number="exchangeRate"
+                type="number"
+                step="0.0001"
+                min="0.0001"
+                required
+                class="ff-input tabular-nums font-bold"
+              />
+            </div>
+          </div>
+
+          <div
+            v-if="sourceAccount && estimatedTarget > 0"
+            class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-200"
+          >
+            Recibirás en destino:
+            <strong class="tabular-nums text-sm text-sky-300">
+              {{
+                formatMoney(
+                  estimatedTarget,
+                  sourceAccount.currency === 'ARS' ? 'USD' : 'ARS',
+                )
+              }}
+            </strong>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Nota (opcional)</label>
+              <input
+                v-model="description"
+                type="text"
+                placeholder="Ej. Compra MEP"
+                class="ff-input"
+              />
+            </div>
+            <div class="min-w-0">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Fecha</label>
+              <input v-model="occurredAt" type="date" required class="ff-input" />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            :disabled="!targetAccountId || !sourceAmount || store.busyAction"
+            class="ff-btn-usd w-full py-2.5 text-sm"
+          >
+            {{ store.busyAction ? 'Convirtiendo...' : 'Confirmar Cambio de Divisa' }}
+          </button>
+        </form>
       </div>
-
-      <form class="space-y-3.5" @submit.prevent="submit">
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-700">
-            Cuenta origen (se debita)
-          </label>
-          <select
-            v-model="sourceAccountId"
-            required
-            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-          >
-            <option v-for="acc in store.accounts" :key="acc.id" :value="acc.id">
-              {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
-            </option>
-          </select>
-        </div>
-
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-700">
-            Cuenta destino (se acredita)
-          </label>
-          <select
-            v-model="targetAccountId"
-            required
-            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-          >
-            <option value="">Seleccionar cuenta en moneda opuesta...</option>
-            <option v-for="acc in targetAccounts" :key="acc.id" :value="acc.id">
-              {{ acc.name }} ({{ acc.currency }} · {{ formatMoney(acc.balance, acc.currency) }})
-            </option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">
-              Monto origen ({{ sourceAccount?.currency ?? 'ARS' }})
-            </label>
-            <input
-              v-model.number="sourceAmount"
-              type="number"
-              step="0.01"
-              min="0.01"
-              required
-              class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
-            />
-          </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">
-              Tipo de cambio (ARS / USD)
-            </label>
-            <input
-              v-model.number="exchangeRate"
-              type="number"
-              step="0.0001"
-              min="0.0001"
-              required
-              class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
-            />
-          </div>
-        </div>
-
-        <div
-          v-if="sourceAccount && estimatedTarget > 0"
-          class="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900"
-        >
-          Recibirás en destino:
-          <strong class="tabular-nums text-sm">
-            {{
-              formatMoney(
-                estimatedTarget,
-                sourceAccount.currency === 'ARS' ? 'USD' : 'ARS',
-              )
-            }}
-          </strong>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">Nota (opcional)</label>
-            <input
-              v-model="description"
-              type="text"
-              placeholder="Ej. Compra MEP"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-700">Fecha</label>
-            <input
-              v-model="occurredAt"
-              type="date"
-              required
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            />
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          :disabled="!targetAccountId || !sourceAmount || store.busyAction"
-          class="w-full rounded-xl bg-[var(--color-usd)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
-        >
-          {{ store.busyAction ? 'Convirtiendo...' : 'Confirmar Cambio de Divisa' }}
-        </button>
-      </form>
     </div>
-  </div>
+  </Teleport>
 </template>

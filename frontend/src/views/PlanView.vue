@@ -174,7 +174,7 @@ async function revertTx(id: string): Promise<void> {
 <template>
   <div class="space-y-5">
     <!-- Tabs -->
-    <div class="flex flex-wrap gap-2 rounded-2xl border border-[var(--color-border)] bg-white p-2 shadow-xs">
+    <div class="ff-card flex flex-wrap gap-2 p-2">
       <button
         v-for="tab in [
           { id: 'fixed', label: 'Gastos Fijos' },
@@ -188,8 +188,8 @@ async function revertTx(id: string): Promise<void> {
         class="rounded-xl px-3.5 py-2 text-xs font-semibold transition"
         :class="
           activeTab === tab.id
-            ? 'bg-[var(--color-primary)] text-white'
-            : 'text-slate-600 hover:bg-slate-100'
+            ? 'border border-emerald-500/30 bg-emerald-500/20 text-emerald-300'
+            : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
         "
         @click="activeTab = tab.id"
       >
@@ -199,21 +199,21 @@ async function revertTx(id: string): Promise<void> {
 
     <!-- TAB 1: Gastos Fijos -->
     <div v-if="activeTab === 'fixed'" class="grid gap-5 lg:grid-cols-12">
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs lg:col-span-5">
-        <h2 class="text-base font-bold text-slate-900">Nueva Plantilla Fija</h2>
-        <p class="text-xs text-slate-500">
+      <section class="ff-card p-5 lg:col-span-5">
+        <h2 class="text-base font-bold tracking-tight text-slate-50">Nueva Plantilla Fija</h2>
+        <p class="text-xs text-slate-400">
           Se clona automáticamente como pendiente al cobrar el sueldo cada mes.
         </p>
 
         <form class="mt-4 space-y-3" @submit.prevent="createRecurring">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Descripción</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Descripción</label>
             <input
               v-model="recDesc"
               type="text"
               required
               placeholder="Ej. Alquiler / Internet / Gimnasio"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              class="ff-input"
             />
           </div>
 
@@ -225,11 +225,8 @@ async function revertTx(id: string): Promise<void> {
               label="Categoría"
             />
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Moneda</label>
-              <select
-                v-model="recCurrency"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Moneda</label>
+              <select v-model="recCurrency" class="ff-input">
                 <option value="ARS">ARS</option>
                 <option value="USD">USD</option>
               </select>
@@ -238,25 +235,25 @@ async function revertTx(id: string): Promise<void> {
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Monto estimado</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Monto estimado</label>
               <input
                 v-model.number="recAmount"
                 type="number"
                 step="0.01"
                 min="0.01"
                 required
-                class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                class="ff-input tabular-nums font-bold"
               />
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Día de vencimiento</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Día de vencimiento</label>
               <input
                 v-model.number="recDueDay"
                 type="number"
                 min="1"
                 max="31"
                 required
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                class="ff-input"
               />
             </div>
           </div>
@@ -264,20 +261,20 @@ async function revertTx(id: string): Promise<void> {
           <button
             type="submit"
             :disabled="store.busyAction"
-            class="w-full rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+            class="ff-btn-primary w-full py-2.5 text-sm"
           >
             Guardar Plantilla
           </button>
         </form>
       </section>
 
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs lg:col-span-7">
+      <section class="ff-card p-5 lg:col-span-7">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-slate-900">Plantillas Activas</h2>
+          <h2 class="text-base font-bold tracking-tight text-slate-50">Plantillas Activas</h2>
           <button
             v-if="store.activeCycle"
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            class="ff-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
             @click="syncToOpenCycle"
           >
             <AppIcon name="refresh" :size="14" />
@@ -287,30 +284,33 @@ async function revertTx(id: string): Promise<void> {
 
         <div
           v-if="store.recurringExpenses.length === 0"
-          class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500"
+          class="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-slate-400"
         >
           No hay gastos fijos configurados todavía.
         </div>
 
-        <ul v-else class="divide-y divide-slate-100">
+        <ul v-else class="divide-y divide-white/10">
           <li
             v-for="item in store.recurringExpenses"
             :key="item.id"
             class="flex items-center justify-between gap-3 py-2.5 text-sm"
           >
             <div>
-              <p class="font-semibold text-slate-900">{{ item.description }}</p>
-              <p class="text-xs text-slate-500">
+              <p class="font-semibold text-slate-100">{{ item.description }}</p>
+              <p class="text-xs text-slate-400">
                 Vence día {{ item.dueDay }} · {{ item.category }}
               </p>
             </div>
             <div class="flex items-center gap-2.5">
-              <span class="tabular-nums font-bold text-slate-900">
+              <span
+                class="tabular-nums font-bold"
+                :class="item.currency === 'USD' ? 'text-sky-400' : 'text-slate-100'"
+              >
                 {{ formatMoney(item.estimatedAmount, item.currency) }}
               </span>
               <button
                 type="button"
-                class="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                class="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
                 @click="archiveRecurring(item.id)"
               >
                 <AppIcon name="trash" :size="15" />
@@ -323,47 +323,41 @@ async function revertTx(id: string): Promise<void> {
 
     <!-- TAB 2: Reglas de Ahorro -->
     <div v-else-if="activeTab === 'savings'" class="grid gap-5 lg:grid-cols-12">
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs lg:col-span-5">
-        <h2 class="text-base font-bold text-slate-900">Nueva Regla de Ahorro</h2>
-        <p class="text-xs text-slate-500">
+      <section class="ff-card p-5 lg:col-span-5">
+        <h2 class="text-base font-bold tracking-tight text-slate-50">Nueva Regla de Ahorro</h2>
+        <p class="text-xs text-slate-400">
           Podés definir el monto en ARS y elegir una cuenta destino en USD para dolarizar mes a mes.
         </p>
 
         <form class="mt-4 space-y-3" @submit.prevent="createRule">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Nombre de meta</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Nombre de meta</label>
             <input
               v-model="ruleName"
               type="text"
               required
               placeholder="Ej. Inversiones USD / Fondo Emergencia"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              class="ff-input"
             />
           </div>
 
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Moneda aporte</label>
-              <select
-                v-model="ruleCurrency"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Moneda aporte</label>
+              <select v-model="ruleCurrency" class="ff-input">
                 <option value="ARS">ARS</option>
                 <option value="USD">USD</option>
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Modo</label>
-              <select
-                v-model="ruleMode"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Modo</label>
+              <select v-model="ruleMode" class="ff-input">
                 <option value="PERCENTAGE">% Sueldo</option>
                 <option value="FIXED">Monto Fijo</option>
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">
+              <label class="mb-1 block text-xs font-semibold text-slate-300">
                 {{ ruleMode === 'PERCENTAGE' ? '%' : 'Monto' }}
               </label>
               <input
@@ -373,20 +367,16 @@ async function revertTx(id: string): Promise<void> {
                 min="0.01"
                 :max="ruleMode === 'PERCENTAGE' ? 100 : undefined"
                 required
-                class="tabular-nums w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold"
+                class="ff-input tabular-nums font-bold"
               />
             </div>
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               Cuenta Ahorro / Inversión destino (SAVINGS)
             </label>
-            <select
-              v-model="ruleTargetId"
-              required
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            >
+            <select v-model="ruleTargetId" required class="ff-input">
               <option value="">Seleccionar cuenta SAVINGS...</option>
               <option
                 v-for="acc in store.savingsAccounts"
@@ -398,23 +388,20 @@ async function revertTx(id: string): Promise<void> {
             </select>
             <p
               v-if="isCrossCurrencyRule && selectedSavingsTarget"
-              class="mt-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[11px] font-medium text-blue-800"
+              class="mt-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-medium text-sky-200"
             >
               Regla con dolarización ({{ ruleCurrency }} → {{ selectedSavingsTarget.currency }}): al separar el ahorro ingresarás el tipo de cambio o USD acreditados.
             </p>
-            <p v-if="store.savingsAccounts.length === 0" class="mt-1 text-xs text-amber-800">
+            <p v-if="store.savingsAccounts.length === 0" class="mt-1 text-xs text-amber-300">
               Primero creá una cuenta de tipo Ahorro / Inversión en la pestaña Cuentas.
             </p>
           </div>
 
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">
               Cuenta origen sugerida ({{ ruleCurrency }}, opcional)
             </label>
-            <select
-              v-model="ruleSourceId"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            >
+            <select v-model="ruleSourceId" class="ff-input">
               <option value="">Usar cuenta sueldo del ciclo</option>
               <option v-for="acc in operatingSources" :key="acc.id" :value="acc.id">
                 {{ acc.name }}
@@ -425,22 +412,22 @@ async function revertTx(id: string): Promise<void> {
           <button
             type="submit"
             :disabled="!ruleTargetId || store.busyAction"
-            class="w-full rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+            class="ff-btn-primary w-full py-2.5 text-sm"
           >
             Guardar Regla de Ahorro
           </button>
         </form>
       </section>
 
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs lg:col-span-7">
-        <h2 class="mb-3 text-base font-bold text-slate-900">Reglas Configuradas</h2>
+      <section class="ff-card p-5 lg:col-span-7">
+        <h2 class="mb-3 text-base font-bold tracking-tight text-slate-50">Reglas Configuradas</h2>
         <div
           v-if="store.savingsRules.length === 0"
-          class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500"
+          class="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-slate-400"
         >
           No hay reglas de ahorro configuradas todavía.
         </div>
-        <ul v-else class="divide-y divide-slate-100">
+        <ul v-else class="divide-y divide-white/10">
           <li
             v-for="r in store.savingsRules"
             :key="r.id"
@@ -448,15 +435,15 @@ async function revertTx(id: string): Promise<void> {
           >
             <div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <p class="font-semibold text-slate-900">{{ r.name }}</p>
+                <p class="font-semibold text-slate-100">{{ r.name }}</p>
                 <span
                   v-if="r.targetCurrency !== r.currency"
-                  class="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800"
+                  class="rounded border border-sky-500/30 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300"
                 >
                   {{ r.currency }} → {{ r.targetCurrency }}
                 </span>
               </div>
-              <p class="text-xs text-slate-500">
+              <p class="text-xs text-slate-400">
                 {{
                   r.mode === 'PERCENTAGE'
                     ? `${r.value}% del sueldo (${r.currency})`
@@ -467,7 +454,7 @@ async function revertTx(id: string): Promise<void> {
             </div>
             <button
               type="button"
-              class="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+              class="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
               @click="archiveRule(r.id)"
             >
               <AppIcon name="trash" :size="15" />
@@ -479,43 +466,37 @@ async function revertTx(id: string): Promise<void> {
 
     <!-- TAB 3: Categorías -->
     <div v-else-if="activeTab === 'categories'" class="grid gap-5 lg:grid-cols-12">
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs lg:col-span-5">
-        <h2 class="text-base font-bold text-slate-900">Nueva Categoría</h2>
-        <p class="text-xs text-slate-500">
+      <section class="ff-card p-5 lg:col-span-5">
+        <h2 class="text-base font-bold tracking-tight text-slate-50">Nueva Categoría</h2>
+        <p class="text-xs text-slate-400">
           Dejá tus categorías listas para usar con un toque en gastos diarios, fijos, tarjetas e ingresos.
         </p>
 
         <form class="mt-4 space-y-3" @submit.prevent="createCategory">
           <div>
-            <label class="mb-1 block text-xs font-semibold text-slate-600">Nombre</label>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Nombre</label>
             <input
               v-model="catName"
               type="text"
               maxlength="60"
               required
               placeholder="Ej. Mascotas, Inversiones, Gimnasio"
-              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              class="ff-input"
             />
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Uso</label>
-              <select
-                v-model="catScope"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Uso</label>
+              <select v-model="catScope" class="ff-input">
                 <option value="EXPENSE">Gastos</option>
                 <option value="INCOME">Ingresos</option>
                 <option value="BOTH">Ambos</option>
               </select>
             </div>
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Color</label>
-              <select
-                v-model="catColor"
-                class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-300">Color</label>
+              <select v-model="catColor" class="ff-input">
                 <option value="teal">Teal</option>
                 <option value="blue">Azul</option>
                 <option value="emerald">Verde</option>
@@ -530,24 +511,24 @@ async function revertTx(id: string): Promise<void> {
           <button
             type="submit"
             :disabled="!catName.trim() || store.busyAction"
-            class="w-full rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+            class="ff-btn-primary w-full py-2.5 text-sm"
           >
             Crear Categoría
           </button>
         </form>
       </section>
 
-      <section class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs lg:col-span-7">
-        <h2 class="mb-3 text-base font-bold text-slate-900">
+      <section class="ff-card p-5 lg:col-span-7">
+        <h2 class="mb-3 text-base font-bold tracking-tight text-slate-50">
           Categorías Activas ({{ store.categories.length }})
         </h2>
 
         <div class="space-y-4">
           <div>
-            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
               Gastos y Obligaciones
             </h3>
-            <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200">
+            <ul class="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#172033]">
               <li
                 v-for="cat in store.expenseCategories"
                 :key="cat.id"
@@ -559,22 +540,22 @@ async function revertTx(id: string): Promise<void> {
                       v-model="editingCatName"
                       type="text"
                       maxlength="60"
-                      class="w-full max-w-xs rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                      class="ff-input max-w-xs py-1 text-xs"
                       @keydown.enter.prevent="saveCategoryEdit(cat)"
                     />
                     <button
                       type="button"
-                      class="rounded bg-[var(--color-primary)] px-2 py-1 text-xs font-semibold text-white"
+                      class="ff-btn-primary px-2.5 py-1 text-xs"
                       @click="saveCategoryEdit(cat)"
                     >
                       Guardar
                     </button>
                   </template>
                   <template v-else>
-                    <span class="font-medium text-slate-900">{{ cat.name }}</span>
+                    <span class="font-medium text-slate-100">{{ cat.name }}</span>
                     <span
                       v-if="cat.isDefault"
-                      class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500"
+                      class="rounded border border-white/10 bg-white/10 px-1.5 py-0.5 text-[10px] text-slate-400"
                     >
                       Base
                     </span>
@@ -584,14 +565,14 @@ async function revertTx(id: string): Promise<void> {
                   <button
                     v-if="editingCatId !== cat.id"
                     type="button"
-                    class="rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
+                    class="rounded-lg px-2 py-1 text-xs text-slate-400 hover:bg-white/10 hover:text-slate-200"
                     @click="startEditCategory(cat)"
                   >
                     Renombrar
                   </button>
                   <button
                     type="button"
-                    class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                    class="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
                     title="Archivar categoría"
                     @click="archiveCategory(cat)"
                   >
@@ -603,19 +584,19 @@ async function revertTx(id: string): Promise<void> {
           </div>
 
           <div>
-            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-emerald-700">
+            <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-emerald-400">
               Ingresos
             </h3>
-            <ul class="divide-y divide-slate-100 rounded-xl border border-slate-200">
+            <ul class="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#172033]">
               <li
                 v-for="cat in store.incomeCategories"
                 :key="cat.id"
                 class="flex items-center justify-between gap-2 px-3.5 py-2 text-sm"
               >
-                <span class="font-medium text-slate-900">{{ cat.name }}</span>
+                <span class="font-medium text-slate-100">{{ cat.name }}</span>
                 <button
                   type="button"
-                  class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                  class="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
                   title="Archivar categoría"
                   @click="archiveCategory(cat)"
                 >
@@ -631,30 +612,39 @@ async function revertTx(id: string): Promise<void> {
     <!-- TAB 4: Movimientos -->
     <section
       v-else-if="activeTab === 'transactions'"
-      class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs"
+      class="ff-card p-5"
     >
-      <h2 class="mb-3 text-base font-bold text-slate-900">Libro de Movimientos</h2>
+      <h2 class="mb-3 text-base font-bold tracking-tight text-slate-50">Libro de Movimientos</h2>
       <div
         v-if="store.transactions.length === 0"
-        class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500"
+        class="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-slate-400"
       >
         Sin movimientos registrados.
       </div>
-      <ul v-else class="divide-y divide-slate-100">
+      <ul v-else class="divide-y divide-white/10">
         <li
           v-for="tx in store.transactions"
           :key="tx.id"
           class="flex items-center justify-between gap-3 py-2.5 text-sm"
         >
           <div class="min-w-0">
-            <p class="truncate font-semibold text-slate-900">{{ tx.description }}</p>
-            <p class="text-xs text-slate-500">
+            <p class="truncate font-semibold text-slate-100">{{ tx.description }}</p>
+            <p class="text-xs text-slate-400">
               {{ formatShortDate(tx.occurredAt) }} · {{ transactionTypeLabel(tx.type) }} · {{ tx.category }}
               <span v-if="tx.exchangeRate"> · TC {{ tx.exchangeRate }}</span>
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="tabular-nums font-bold text-slate-900">
+            <span
+              class="tabular-nums font-bold"
+              :class="
+                tx.type === 'PRIMARY_SALARY' ||
+                tx.type === 'EXTRA_INCOME' ||
+                tx.type === 'CURRENCY_EXCHANGE_IN'
+                  ? 'text-emerald-400'
+                  : 'text-slate-100'
+              "
+            >
               {{ formatMoney(tx.amount, tx.currency) }}
             </span>
             <button
@@ -664,7 +654,7 @@ async function revertTx(id: string): Promise<void> {
                 (tx.type === 'DAILY_EXPENSE' || tx.type === 'EXTRA_INCOME')
               "
               type="button"
-              class="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+              class="rounded-lg p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
               @click="revertTx(tx.id)"
             >
               <AppIcon name="trash" :size="15" />
@@ -677,12 +667,12 @@ async function revertTx(id: string): Promise<void> {
     <!-- TAB 5: Historial de Ciclos -->
     <section
       v-else
-      class="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-xs"
+      class="ff-card p-5"
     >
-      <h2 class="mb-3 text-base font-bold text-slate-900">Ciclos de Sueldo</h2>
+      <h2 class="mb-3 text-base font-bold tracking-tight text-slate-50">Ciclos de Sueldo</h2>
       <div
         v-if="store.cycles.length === 0"
-        class="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500"
+        class="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-slate-400"
       >
         Todavía no registraste ciclos mensuales.
       </div>
@@ -690,14 +680,14 @@ async function revertTx(id: string): Promise<void> {
         <div
           v-for="c in store.cycles"
           :key="c.id"
-          class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm"
+          class="ff-card-subtle p-4 text-sm"
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="font-bold text-slate-900">
+              <p class="font-bold text-slate-100">
                 {{ formatPeriodLabel(c.period) }}
               </p>
-              <p class="text-xs text-slate-500">
+              <p class="text-xs text-slate-400">
                 Inicio {{ formatShortDate(c.startDate) }}
                 <span v-if="c.closedAt"> · Cerrado {{ formatShortDate(c.closedAt) }}</span>
               </p>
@@ -706,35 +696,35 @@ async function revertTx(id: string): Promise<void> {
               class="rounded-full px-2.5 py-0.5 text-xs font-bold"
               :class="
                 c.status === 'OPEN'
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                  : 'border border-white/10 bg-white/10 text-slate-300'
               "
             >
               {{ c.status === 'OPEN' ? 'Abierto' : c.closeAction === 'SWEEP_TO_SAVINGS' ? 'Cerrado (Ahorro)' : 'Cerrado (Rollover)' }}
             </span>
           </div>
-          <div class="mt-2 grid grid-cols-2 gap-2 border-t border-slate-200/70 pt-2 text-xs text-slate-600 sm:grid-cols-4">
+          <div class="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-2 text-xs text-slate-400 sm:grid-cols-4">
             <div>
               Sueldo ARS:
-              <strong class="tabular-nums block text-slate-900">
+              <strong class="tabular-nums block text-slate-100">
                 {{ formatMoney(c.salaryAmountArs, 'ARS') }}
               </strong>
             </div>
             <div>
               Sueldo USD:
-              <strong class="tabular-nums block text-[var(--color-usd)]">
+              <strong class="tabular-nums block text-sky-400">
                 {{ formatMoney(c.salaryAmountUsd, 'USD') }}
               </strong>
             </div>
             <div>
               Arrastre inicial ARS:
-              <strong class="tabular-nums block text-slate-900">
+              <strong class="tabular-nums block text-slate-100">
                 {{ formatMoney(c.initialRolloverArs, 'ARS') }}
               </strong>
             </div>
             <div v-if="c.status === 'CLOSED'">
               {{ c.closeAction === 'SWEEP_TO_SAVINGS' ? 'Enviado a Ahorro ARS:' : 'Rollover Cierre ARS:' }}
-              <strong class="tabular-nums block text-slate-900">
+              <strong class="tabular-nums block text-slate-100">
                 {{
                   formatMoney(
                     c.closeAction === 'SWEEP_TO_SAVINGS'

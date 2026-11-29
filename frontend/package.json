@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "check:ui": "node scripts/check-ui.mjs",
+    "build": "node scripts/check-ui.mjs && vue-tsc -b && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
