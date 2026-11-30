@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import AccountsView from '@/views/AccountsView.vue';
+import AdvisorView from '@/views/AdvisorView.vue';
 import CreditCardsView from '@/views/CreditCardsView.vue';
 import DashboardView from '@/views/DashboardView.vue';
 import PlanView from '@/views/PlanView.vue';
@@ -26,6 +27,11 @@ const router = createRouter({
       path: '/plan',
       name: 'plan',
       component: PlanView,
+    },
+    {
+      path: '/asesor',
+      name: 'advisor',
+      component: AdvisorView,
     },
     {
       path: '/:pathMatch(.*)*',

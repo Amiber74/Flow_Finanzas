@@ -718,6 +718,26 @@ describe('Finanzas Flow E2E & Security Audit', () => {
       expCatsAfter.body.map((c: { name: string }) => c.name),
     ).not.toContain('Veterinaria');
 
+    // 14D. Advisor Module: overview, local advisory chat, encrypted persistence & clear
+    const advisorOverview = await http
+      .get('/api/advisor/overview')
+      .expect(200);
+    expect(advisorOverview.body.healthScore).toBeGreaterThanOrEqual(0);
+    expect(advisorOverview.body.healthScore).toBeLessThanOrEqual(100);
+    expect(advisorOverview.body.tips.length).toBeGreaterThan(0);
+    expect(advisorOverview.body.suggestedPrompts.length).toBeGreaterThan(0);
+
+    const advisorChatRes = await http
+      .post('/api/advisor/chat')
+      .send({
+        message: '¿Puedo comprar una notebook de $600.000 en 6 cuotas?',
+      })
+      .expect(200);
+    expect(advisorChatRes.body.mode).toBe('LOCAL_ENGINE');
+    expect(advisorChatRes.body.userMessage.role).toBe('user');
+    expect(advisorChatRes.body.assistantMessage.role).toBe('assistant');
+    expect(advisorChatRes.body.assistantMessage.content).toContain('6 cuotas');
+
     // 15. Security Audit: verify JSON files at rest have AES-256-GCM enc:v1:
     const rawAccounts = await fs.readFile(
       path.join(tempDataDir, 'accounts.json'),
@@ -761,6 +781,23 @@ describe('Finanzas Flow E2E & Security Audit', () => {
     );
     expect(rawCycles).not.toContain('1000000');
     expect(rawCycles).toContain('enc:v1:');
+
+    const rawAdvisorMessages = await fs.readFile(
+      path.join(tempDataDir, 'advisor-messages.json'),
+      'utf-8',
+    );
+    expect(rawAdvisorMessages).not.toContain('notebook de $600.000');
+    expect(rawAdvisorMessages).toContain('enc:v1:');
+
+    const clearAdvisorRes = await http
+      .delete('/api/advisor/messages')
+      .expect(200);
+    expect(clearAdvisorRes.body.clearedCount).toBeGreaterThanOrEqual(2);
+
+    const overviewAfterClear = await http
+      .get('/api/advisor/overview')
+      .expect(200);
+    expect(overviewAfterClear.body.messages).toHaveLength(0);
 
     // 16. Verify deterministic fail-closed on ciphertext tampering
     const originalBalanceCipher = parsedAccounts[0].balance;

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AccountsModule } from './accounts/accounts.module';
+import { AdvisorModule } from './advisor/advisor.module';
 import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
 import { FinanceRepositoriesModule } from './common/persistence/finance-repositories.module';
@@ -32,6 +33,7 @@ import { TransactionsModule } from './transactions/transactions.module';
     PayCyclesModule,
     TransactionsModule,
     DashboardModule,
+    AdvisorModule,
   ],
 })
 export class AppModule {}

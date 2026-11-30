@@ -55,6 +55,7 @@ export function setupApplication(
       .addTag('savings', 'Reglas y ejecución inmediata de ahorro (Pay Yourself First)')
       .addTag('pay-cycles', 'Ciclos mensuales de sueldo, obligaciones y cierre Rollover/Ahorro')
       .addTag('transactions', 'Registro rápido de gastos diarios y libro de movimientos')
+      .addTag('advisor', 'Asesor financiero híbrido (IA Gemini + diagnóstico y tips locales)')
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);

@@ -17,7 +17,9 @@ defineProps<{
     | 'trash'
     | 'refresh'
     | 'lock'
-    | 'logout';
+    | 'logout'
+    | 'sparkles'
+    | 'send';
   size?: number;
 }>();
 </script>
@@ -109,6 +111,15 @@ defineProps<{
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
       <polyline points="16 17 21 12 16 7" />
       <line x1="21" y1="12" x2="9" y2="12" />
+    </template>
+    <template v-else-if="name === 'sparkles'">
+      <path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3z" />
+      <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+      <circle cx="5.5" cy="17.5" r="1" />
+    </template>
+    <template v-else-if="name === 'send'">
+      <line x1="22" y1="2" x2="11" y2="13" />
+      <polygon points="22 2 15 22 11 13 2 9 22 2" />
     </template>
   </svg>
 </template>

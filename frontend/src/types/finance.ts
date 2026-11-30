@@ -342,3 +342,72 @@ export interface AuthSessionResponse {
   expiresAt: string;
   user: AuthUser;
 }
+
+export type AdvisorTipPriority = 'HIGH' | 'MEDIUM' | 'POSITIVE';
+
+export type AdvisorHealthLevel = 'EXCELLENT' | 'GOOD' | 'WARNING' | 'CRITICAL';
+
+export type AdvisorResponseMode = 'GEMINI' | 'LOCAL_ENGINE';
+
+export interface AdvisorTip {
+  id: string;
+  priority: AdvisorTipPriority;
+  category: string;
+  title: string;
+  description: string;
+  impactLabel: string | null;
+  actionLabel: string | null;
+  actionRoute: string | null;
+}
+
+export interface AdvisorMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  mode: AdvisorResponseMode;
+  createdAt: string;
+}
+
+export interface AdvisorMetricsSummary {
+  period: string;
+  hasActiveCycle: boolean;
+  freeBalanceArs: number;
+  freeBalanceUsd: number;
+  totalSavingsArs: number;
+  totalSavingsUsd: number;
+  monthlyIncomeArs: number;
+  monthlyIncomeUsd: number;
+  pendingObligationsCount: number;
+  overdueObligationsCount: number;
+  pendingObligationsArs: number;
+  pendingObligationsUsd: number;
+  creditCardsCycleArs: number;
+  creditCardsCycleUsd: number;
+  savingsRateArsPct: number | null;
+  fixedObligationsRatioArsPct: number | null;
+  creditCardRatioArsPct: number | null;
+  pendingSavingsRulesCount: number;
+}
+
+export interface AdvisorOverview {
+  aiEnabled: boolean;
+  aiModel: string;
+  healthScore: number;
+  healthLevel: AdvisorHealthLevel;
+  summary: string;
+  tips: AdvisorTip[];
+  suggestedPrompts: string[];
+  metricsSummary: AdvisorMetricsSummary;
+  messages: AdvisorMessage[];
+}
+
+export interface AdvisorChatResponse {
+  userMessage: AdvisorMessage;
+  assistantMessage: AdvisorMessage;
+  mode: AdvisorResponseMode;
+  fallbackNotice: string | null;
+}
+
+export interface AdvisorClearResponse {
+  clearedCount: number;
+}

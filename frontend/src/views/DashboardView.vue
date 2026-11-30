@@ -427,6 +427,50 @@ async function revertTx(id: string): Promise<void> {
         </div>
       </section>
 
+      <!-- Tip destacado del Asesor Financiero -->
+      <section
+        v-if="store.advisorOverview"
+        class="ff-card flex flex-col justify-between gap-3 border border-emerald-500/25 p-4 sm:flex-row sm:items-center sm:p-5"
+      >
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+              <AppIcon name="sparkles" :size="13" />
+              Asesor Financiero
+            </span>
+            <span
+              class="tabular-nums rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
+              :class="
+                store.advisorOverview.healthScore >= 80
+                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                  : store.advisorOverview.healthScore >= 60
+                    ? 'border-sky-500/30 bg-sky-500/15 text-sky-300'
+                    : store.advisorOverview.healthScore >= 40
+                      ? 'border-amber-500/30 bg-amber-500/15 text-amber-300'
+                      : 'border-rose-500/30 bg-rose-500/15 text-rose-300'
+              "
+            >
+              Salud {{ store.advisorOverview.healthScore }}/100
+            </span>
+          </div>
+
+          <p class="text-sm font-semibold text-slate-100">
+            {{ store.advisorOverview.tips[0]?.title ?? store.advisorOverview.summary }}
+          </p>
+          <p class="text-xs text-slate-400">
+            {{ store.advisorOverview.tips[0]?.description ?? store.advisorOverview.summary }}
+          </p>
+        </div>
+
+        <RouterLink
+          to="/asesor"
+          class="ff-btn-secondary shrink-0 gap-1.5 whitespace-nowrap px-4 py-2 text-xs text-emerald-300"
+        >
+          <AppIcon name="sparkles" :size="15" />
+          Consultar al Asesor
+        </RouterLink>
+      </section>
+
       <!-- Pay Yourself First: Separación rápida de ahorro -->
       <section
         v-if="store.activeCycle"

@@ -139,3 +139,19 @@
     - Frontend (`npm.cmd run build`): `check:ui` (`3/3`), `vue-tsc -b` y `vite build` (`71` módulos) exitosos (código `0`).
 - **Próximos Pasos / Pendientes:**
   - Subir los cambios a GitHub (`origin/main`) y configurar `AUTH_ADMIN_INITIAL_PASSWORD` en Render antes del primer despliegue.
+
+## Fase 6 — Asesor Financiero Híbrido (Gemini API + Diagnóstico y Tips Personalizados)
+- **Estado Actual:** Completado
+- **Breve Descripción:** Asesor financiero personal capaz de evaluar la situación real actual del usuario (saldos libres ARS/USD, ahorros, obligaciones pendientes, proyección de tarjetas a 6 meses y categorías de gasto), responder consultas y escenarios concretos ("¿puedo comprar en N cuotas?") y generar tips accionables para mejorar la salud financiera.
+- **Decisión:**
+  - Arquitectura híbrida con `@google/genai` (Interactions API `ai.interactions.create`, modelo por defecto `gemini-4-hydrogen` configurable por `GEMINI_MODEL`, y `store: false`) más un **motor determinístico local** (`AdvisorInsightsService`) que calcula el puntaje de salud financiera (`0–100`), genera tips priorizados y responde consultas incluso sin `GEMINI_API_KEY` o ante fallos/cuota temporal de Gemini.
+  - Almacenar el historial conversacional cifrado en reposo con AES-256-GCM en `advisor-messages.json` (`ff_collections` fila `advisor-messages` en Neon, tope de 60 mensajes por usuario) y excluir toda PII antes de enviar contexto a la IA (sin CBU/CVU/Alias, dígitos de tarjetas, IDs internos ni nombre de usuario).
+  - Exponer vista dedicada `/asesor` (`AdvisorView.vue`) con renderizado estructurado libre de `v-html` y tarjeta de tip destacado en `DashboardView.vue`, manteniendo limpios los 5 slots de navegación inferior móvil.
+- **Variables de Entorno (.env) requeridas:** Opcionales en `backend`: `GEMINI_API_KEY` (clave gratuita de Google AI Studio) y `GEMINI_MODEL` (`gemini-4-hydrogen` por defecto).
+- **Features que se completaron:**
+  - **Backend (`backend/src/advisor/`):** `AdvisorModule`, `JsonAdvisorMessageRepository` (`ICollectionStorage` + `CryptoService`), `AdvisorInsightsService` (diagnóstico 0–100, tips priorizados y simulador local de cuotas/ahorro/tarjetas), `GeminiAdvisorClient`, `AdvisorService` y `AdvisorController` (`GET /api/advisor/overview`, `POST /api/advisor/chat`, `DELETE /api/advisor/messages`), integrados en `AppModule`, `app.setup.ts`, `backend/.env.example`, `backend/render.yaml`, `advisor.service.spec.ts` y `finanzas-flow.e2e.spec.ts`.
+  - **Frontend (`frontend/src/`):** tipos de asesor en `types/finance.ts`, `advisor.service.ts`, estado y sincronización en `finance.store.ts`, íconos `sparkles`/`send` en `AppIcon.vue`, ruta `/asesor`, accesos en `AppShell.vue`, tarjeta de tip destacado en `DashboardView.vue` y vista completa `AdvisorView.vue`.
+- **Bugs que fueron encontrados por dev-tester:**
+  - Se corrigieron dos propiedades de timestamp faltantes (`createdAt`/`updatedAt`) en el fixture unitario `advisor.service.spec.ts` durante las pruebas iniciales; todas las suites y builds posteriores pasaron sin fallos.
+- **Próximos Pasos / Pendientes:**
+  - Configurar `GEMINI_API_KEY` en Render (y opcionalmente en `backend/.env`) si se desea habilitar respuestas generativas con Gemini además del motor financiero local, y subir la Fase 6 a GitHub (`origin/main`) previa confirmación del usuario.

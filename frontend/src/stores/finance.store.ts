@@ -1,8 +1,11 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
+import { advisorService } from '@/services/advisor.service';
 import { financeService } from '@/services/finance.service';
 import type {
   Account,
+  AdvisorChatResponse,
+  AdvisorOverview,
   CardsProjection,
   Category,
   CategoryScope,
@@ -40,6 +43,11 @@ export const useFinanceStore = defineStore('finance', () => {
   const currencyFilter = ref<'ALL' | Currency>('ALL');
   const quickExpenseModalOpen = ref(false);
   const toasts = ref<ToastMessage[]>([]);
+
+  const advisorOverview = ref<AdvisorOverview | null>(null);
+  const loadingAdvisor = ref(false);
+  const sendingAdvisorMessage = ref(false);
+  const advisorFallbackNotice = ref<string | null>(null);
 
   let nextToastId = 1;
 
@@ -87,6 +95,7 @@ export const useFinanceStore = defineStore('finance', () => {
       creditCards.value = cards;
       accounts.value = accs;
       categories.value = cats;
+      void loadAdvisorOverview(true);
     } catch (err) {
       const msg =
         err instanceof Error
@@ -171,6 +180,81 @@ export const useFinanceStore = defineStore('finance', () => {
     }
   }
 
+  async function loadAdvisorOverview(silent = false): Promise<void> {
+    loadingAdvisor.value = true;
+    try {
+      advisorOverview.value = await advisorService.getOverview();
+    } catch (err) {
+      if (!silent && !advisorOverview.value) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'No pudimos cargar el diagnóstico del asesor.';
+        notify('error', msg);
+      }
+    } finally {
+      loadingAdvisor.value = false;
+    }
+  }
+
+  async function sendAdvisorMessage(
+    message: string,
+  ): Promise<AdvisorChatResponse | null> {
+    const trimmed = message.trim();
+    if (trimmed.length < 2) {
+      return null;
+    }
+
+    sendingAdvisorMessage.value = true;
+    advisorFallbackNotice.value = null;
+    try {
+      const response = await advisorService.sendMessage(trimmed);
+      advisorFallbackNotice.value = response.fallbackNotice;
+      if (advisorOverview.value) {
+        advisorOverview.value = {
+          ...advisorOverview.value,
+          messages: [
+            ...advisorOverview.value.messages,
+            response.userMessage,
+            response.assistantMessage,
+          ],
+        };
+      } else {
+        await loadAdvisorOverview();
+      }
+      return response;
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'No pudimos procesar tu consulta con el asesor.';
+      notify('error', msg);
+      return null;
+    } finally {
+      sendingAdvisorMessage.value = false;
+    }
+  }
+
+  async function clearAdvisorHistory(): Promise<void> {
+    try {
+      await advisorService.clearMessages();
+      advisorFallbackNotice.value = null;
+      if (advisorOverview.value) {
+        advisorOverview.value = {
+          ...advisorOverview.value,
+          messages: [],
+        };
+      }
+      notify('success', 'Historial del asesor reiniciado.');
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'No pudimos reiniciar la conversación.';
+      notify('error', msg);
+    }
+  }
+
   function resetState(): void {
     dashboard.value = null;
     accounts.value = [];
@@ -184,6 +268,10 @@ export const useFinanceStore = defineStore('finance', () => {
     transactions.value = [];
     errorMessage.value = null;
     quickExpenseModalOpen.value = false;
+    advisorOverview.value = null;
+    loadingAdvisor.value = false;
+    sendingAdvisorMessage.value = false;
+    advisorFallbackNotice.value = null;
   }
 
   return {
@@ -203,6 +291,10 @@ export const useFinanceStore = defineStore('finance', () => {
     currencyFilter,
     quickExpenseModalOpen,
     toasts,
+    advisorOverview,
+    loadingAdvisor,
+    sendingAdvisorMessage,
+    advisorFallbackNotice,
     activeCycle,
     operatingAccounts,
     savingsAccounts,
@@ -213,6 +305,9 @@ export const useFinanceStore = defineStore('finance', () => {
     refreshDashboard,
     loadCardsData,
     loadPlanData,
+    loadAdvisorOverview,
+    sendAdvisorMessage,
+    clearAdvisorHistory,
     createCategoryQuick,
     runAction,
     resetState,

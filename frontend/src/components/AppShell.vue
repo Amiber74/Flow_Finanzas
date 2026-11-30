@@ -14,6 +14,7 @@ const navItems = [
   { to: '/tarjetas', name: 'cards', label: 'Tarjetas', icon: 'card' as const },
   { to: '/cuentas', name: 'accounts', label: 'Cuentas', icon: 'wallet' as const },
   { to: '/plan', name: 'plan', label: 'Plan', icon: 'calendar' as const },
+  { to: '/asesor', name: 'advisor', label: 'Asesor', icon: 'sparkles' as const },
 ];
 
 const appName = import.meta.env.VITE_APP_NAME || 'Finanzas Flow';
@@ -146,7 +147,9 @@ const appName = import.meta.env.VITE_APP_NAME || 'Finanzas Flow';
                   ? 'Tarjetas de Crédito y Proyección Futura'
                   : route.path === '/cuentas'
                     ? 'Cuentas, Billeteras y Cambio de Divisa'
-                    : 'Planificación, Gastos Fijos y Categorías'
+                    : route.path === '/asesor'
+                      ? 'Asesor Financiero Personal'
+                      : 'Planificación, Gastos Fijos y Categorías'
             }}
           </h1>
         </div>
@@ -186,6 +189,20 @@ const appName = import.meta.env.VITE_APP_NAME || 'Finanzas Flow';
               :class="{ 'animate-spin': store.loadingDashboard }"
             />
           </button>
+
+          <RouterLink
+            to="/asesor"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-xl border transition md:hidden"
+            :class="
+              route.path === '/asesor'
+                ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+            "
+            title="Asesor Financiero"
+            aria-label="Asesor Financiero"
+          >
+            <AppIcon name="sparkles" :size="15" />
+          </RouterLink>
 
           <button
             type="button"

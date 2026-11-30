@@ -100,9 +100,11 @@
 | `cycle-obligations.json` | `estimatedAmount`, `paidAmount` | — | DTO tipado de obligación |
 | `transactions.json` | `amount`, `description`, `exchangeRate` | — | DTO tipado de movimiento |
 | `users.json` | `username` (`enc:v1:...`), `passwordHash` (`scrypt:v1:...` unidireccional) | `usernameBlindIndex` (`HMAC-SHA256`, contexto `auth:username`) | `AuthUserDto` (nunca expone `passwordHash` ni blind index) |
+| `advisor-messages.json` | `content` (`enc:v1:...`) | — | Historial conversacional autenticado solo para el `userId` propietario (hasta 60 mensajes por usuario) |
 
 - **Controles adicionales obligatorios:**
   - Autenticación global obligatoria en `/api/*` (`AuthGuard`, excepciones explícitas con `@Public()` solo en `/health`, `/health/db`, `GET /api/auth/status` y `POST /api/auth/login`), tokens firmados **HS256** (`sub`, `ver`, `iat`, `exp`) revocables instantáneamente al incrementar `tokenVersion` (`change-password` / `logout`), y *rate limiting* por `ip:username` (`8` intentos por ventana de 15 min → `429`).
   - `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })` contra Mass Assignment.
-  - Nunca exponer `ENCRYPTION_KEY`, `JWT_SECRET` ni `AUTH_ADMIN_INITIAL_PASSWORD` en logs, errores o variables `VITE_*`.
+  - Nunca exponer `ENCRYPTION_KEY`, `JWT_SECRET`, `AUTH_ADMIN_INITIAL_PASSWORD` ni `GEMINI_API_KEY` en logs, errores o variables `VITE_*`.
+  - Privacidad del Asesor Financiero: el contexto enviado a Gemini omitirá siempre identificadores personales (`CBU`/`CVU`/Alias, `maskedIdentifier`, dígitos de tarjetas `maskedCard`/`lastFourDigits`, `userId`, `username` e IDs internos) y utilizará `store: false` en `ai.interactions.create` para evitar retención en la nube de Google.
   - En el frontend: inputs sensibles (`identifier`, `lastFourDigits`, contraseñas) con `type="password"` y botón mostrar/ocultar; prohibido guardar saldos, identificadores o datos financieros sensibles en `localStorage`, `sessionStorage` o query params (solo el token de sesión temporal se guarda en `sessionStorage` para sobrevivir recargas de pestaña).
