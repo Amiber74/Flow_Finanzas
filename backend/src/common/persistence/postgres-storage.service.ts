@@ -55,12 +55,16 @@ export class PostgresStorageService
       ssl = { rejectUnauthorized: true };
     }
 
+    const enableChannelBinding =
+      ssl !== false && /channel_binding=(require|prefer)/i.test(databaseUrl);
+
     this.pool = new Pool({
       connectionString: databaseUrl,
       max: Number.isFinite(poolMax) && poolMax > 0 ? poolMax : 5,
       idleTimeoutMillis: 20000,
       connectionTimeoutMillis: 15000,
       ...(ssl !== undefined ? { ssl } : {}),
+      ...(enableChannelBinding ? { enableChannelBinding: true } : {}),
     });
 
     this.pool.on('error', (err) => {

@@ -1,75 +1,52 @@
-# Project Template (NestJS + Vue 3 + Vite)
+# Finanzas Flow
 
-Plantilla base reutilizable para nuevos proyectos web full-stack con arquitectura desacoplada, Patrón Repository (`.json` por defecto), encriptación obligatoria de datos sensibles (`SecurityModule` / `CryptoService`), Swagger, Tailwind CSS, Pinia, Vue Router y un flujo de trabajo asistido por skills en `.agents/skills/`.
+Aplicación web/mobile-first de gestión financiera personal proactiva centrada en ciclos de sueldo (**"Pay Yourself First"**). Permite gestionar cuentas y billeteras en **ARS** y **USD** de forma estrictamente separada, proyectar obligaciones fijas y cuotas de tarjetas de crédito, separar ahorro (incluyendo dolarización directa `ARS → USD`), registrar gastos diarios en ≤ 3 clics y consultar un asesor financiero híbrido.
 
-## Estructura
+## Estructura del Proyecto
 
 ```text
-Template/
-├── .agents/skills/       # Skills genéricas (Orquestador, Planner, UI/UX Designer, Programmer, Tester)
-├── backend/              # API REST con NestJS 10 + Swagger + Repository Pattern (.json) + Dockerfile
-├── frontend/             # SPA con Vue 3 + Vite + TypeScript + Tailwind CSS + Pinia + Router + Nginx Dockerfile
+Finanzas Flow/
+├── .agents/                    # Reglas, plantilla MCP y 7 skills modulares (SKILL.md + references/)
+├── backend/                    # API REST NestJS 10 + Swagger + Repository Pattern (JSON / PostgreSQL-Neon) + Dockerfile
+├── docs/
+│   ├── adr/                    # Decisiones de arquitectura (ADR-0001 persistencia dual)
+│   ├── archive/                # Histórico detallado de fases cerradas (fases 0–5)
+│   ├── design-references/      # Moodboard local opcional para ui-ux-designer
+│   └── specs/                  # Especificaciones técnicas por feature
+├── frontend/                   # SPA Vue 3 + Vite + TypeScript + Tailwind CSS v4 + Pinia + Vue Router + PWA + Nginx
 ├── scripts/
-│   └── assign-ports.mjs  # Asignación automática de puertos desde ../ports.json
-├── docker-compose.yml    # Stack parametrizado para correr múltiples proyectos en simultáneo
-├── .env.docker.example   # Variables base de Docker Compose
-├── progreso.md           # Registro vivo de fases, decisiones y bugs
-└── reglas_negocio.md     # Reglas de negocio específicas de cada nuevo proyecto
+│   ├── assign-ports.mjs        # Asignación automática de puertos y ENCRYPTION_KEY desde ../ports.json
+│   └── check-push-safety.mjs   # Auditoría pre-push de secretos, .env*.example, .gitignore y .agents/mcp_config.json
+├── CONTEXT.md                  # Brief funcional y reglas de producto originales
+├── DESIGN.md                   # Sistema de diseño Obsidian Fintech y tokens Tailwind v4
+├── docker-compose.yml          # Stack parametrizado backend + frontend
+├── .env.docker.example         # Variables base para Docker Compose (sin valores sensibles)
+├── package.json                # Scripts raíz (check, safety-check, check:ui, build, test:backend)
+├── progreso.md                 # Registro vivo de fases activas, repositorio GitHub y pendientes
+└── reglas_negocio.md           # Contrato formal de dominio, fórmulas y matriz de cifrado
 ```
 
-## Cómo iniciar un nuevo proyecto desde este Template
+## Capacidades Principales
 
-### Opción A — Recomendada (automática con asignación de puertos)
+- **Multi-moneda estricta (`ARS` y `USD`):** Cuentas (`BANK`, `VIRTUAL_WALLET`, `CASH`, `SAVINGS`), transferencias internas, cambio de divisa vinculado sin inflar ingresos ni gastos y **Saldo Libre Real** separado por moneda frente al **Dinero Físico Total**.
+- **Ciclos de sueldo e idempotencia (`PayCycle`):** Apertura con cobro de sueldo, clonado idempotente de plantillas fijas (`RecurringExpense`), pago real vs estimado, ingresos extras y cierre con elección explícita (`ROLLOVER` o `SWEEP_TO_SAVINGS`).
+- **Tarjetas de crédito y proyección futura:** Imputación automática por día de cierre (con override manual), compras en cuotas, 1 pago y suscripciones, resumen mensual, pago de resumen y proyección de 6 a 12 meses.
+- **Ahorro y categorías personalizables:** Reglas `FIXED` o `PERCENTAGE`, separación directa o con conversión `ARS → USD`, y categorías configurables (`EXPENSE`, `INCOME`, `BOTH`) con creación rápida inline.
+- **Asesor Financiero Híbrido (`/asesor`):** Motor determinístico local de puntaje de salud financiera (`0–100`), tips accionables y simulación de cuotas, complementado opcionalmente por `@google/genai` (`GEMINI_API_KEY`, `store: false`, sin enviar PII).
+- **Seguridad y Autenticación:** Login con `scrypt:v1:...`, tokens JWT HS256 revocables por `tokenVersion`, rate limiting por `ip:username`, `ValidationPipe` estricto y cifrado en reposo **AES-256-GCM** + índices ciegos **HMAC-SHA256** (`CryptoService`) con comportamiento *fail-closed*.
 
-Desde la carpeta raíz `Antigravity/`, ejecutá:
+## Verificación Rápida (Raíz)
 
 ```bash
-node ports-manager.mjs create MiNuevoProyecto
-# Con nombre legible y puerto opcional para base de datos:
-node ports-manager.mjs create MiNuevoProyecto --app-name "Mi Nuevo Proyecto" --with-db
+npm run safety-check   # Audita secretos, .env*.example, .gitignore y ausencia de .agents/mcp_config.json
+npm run check          # Ejecuta safety-check + build backend + tests Jest + check:ui + build frontend
 ```
 
-Esto copia `Template/` a `MiNuevoProyecto/` (omitiendo `node_modules/` y artefactos de build), reserva puertos libres en `../ports.json`, genera una `ENCRYPTION_KEY` única para el proyecto y configura automáticamente `.env`, `.env.docker.example`, `backend/.env`, `frontend/.env`, `package.json`, `index.html` y `health`.
+*(En Windows PowerShell usá `npm.cmd run check` y `npm.cmd run safety-check`.)*
 
-### Opción B — Copia manual
+## Desarrollo Local (sin Docker)
 
-1. Copia la carpeta `Template` con el nombre de tu nuevo proyecto.
-2. Dentro de la carpeta del proyecto nuevo, ejecutá:
-```bash
-node scripts/assign-ports.mjs
-```
-3. Completa `reglas_negocio.md` con los requerimientos del nuevo proyecto.
-
-## Gestión centralizada de puertos (`../ports.json`)
-
-El registro `../ports.json` controla los puertos asignados a cada proyecto para evitar colisiones al levantar varios proyectos a la vez:
-
-```bash
-# Desde la carpeta raíz Antigravity/
-node ports-manager.mjs list              # Ver tabla de proyectos y puertos asignados
-node ports-manager.mjs list --check-os   # Ver además qué puertos están escuchando en el host
-node ports-manager.mjs next --with-db    # Consultar los próximos puertos libres disponibles
-node ports-manager.mjs check             # Auditar colisiones, desfases en .env o proyectos sin registrar
-node ports-manager.mjs release MiProyecto # Liberar puertos de un proyecto eliminado
-```
-
-## Ejecución con Docker (simultánea entre proyectos)
-
-Cada proyecto generado usa su propio `COMPOSE_PROJECT_NAME`, `FRONTEND_PORT` y `BACKEND_PORT` en `.env`, por lo que podés levantar varios proyectos en paralelo sin conflictos:
-
-```bash
-docker compose up --build -d
-```
-
-- **App (Nginx + SPA + Proxy `/api`):** `http://localhost:<FRONTEND_PORT>`
-- **API directa (opcional):** `http://localhost:<BACKEND_PORT>`
-- **Healthcheck:** `http://localhost:<FRONTEND_PORT>/health`
-
-Los archivos `.json` de datos persisten en `./backend/data` montada como volumen en `/app/data`.
-
-## Desarrollo local (sin Docker)
-
-Instala dependencias y levanta ambos servidores con los puertos asignados en `backend/.env` y `frontend/.env`:
+Configurá `backend/.env` (desde `backend/.env.example`) y `frontend/.env` (desde `frontend/.env.example`), asegurando una `ENCRYPTION_KEY` de 64 caracteres hexadecimales y `AUTH_ADMIN_INITIAL_PASSWORD` si aún no existe `backend/data/users.json`.
 
 ### Backend (NestJS)
 ```bash
@@ -77,9 +54,10 @@ cd backend
 npm install
 npm run start:dev
 ```
-- API: `http://localhost:<PORT>`
-- Swagger UI: `http://localhost:<PORT>/api/docs`
-- Healthcheck: `http://localhost:<PORT>/health`
+- API: `http://localhost:3003`
+- Swagger UI (si `SWAGGER_ENABLED=true`): `http://localhost:3003/api/docs`
+- Healthcheck básico: `http://localhost:3003/health`
+- Healthcheck de almacenamiento (`JSON` o `PostgreSQL/Neon`): `http://localhost:3003/health/db`
 
 ### Frontend (Vue 3 + Vite)
 ```bash
@@ -87,26 +65,39 @@ cd frontend
 npm install
 npm run dev
 ```
-- App: `http://localhost:<VITE_PORT>`
+- App: `http://localhost:5175`
 
-## Seguridad y Encriptación de Datos Sensibles
+## Ejecución con Docker
 
-Este template exige por diseño que **todos los datos sensibles de los usuarios se almacenen encriptados** (nunca en texto plano en `backend/data/*.json`, bases de datos, logs ni almacenamiento del navegador).
+```bash
+cp .env.docker.example .env
+# Completar ENCRYPTION_KEY y AUTH_ADMIN_INITIAL_PASSWORD en .env
+docker compose up --build -d
+```
 
-- **`SecurityModule` (`CryptoService` en `backend/src/common/security/crypto.service.ts`):**
-  - **Cifrado autenticado en reposo (`encrypt` / `decrypt`, `encryptFields` / `decryptFields`):** usa **AES-256-GCM** con IV aleatorio de 96 bits por operación (`enc:v1:...`) y comportamiento *fail-closed* si falta `ENCRYPTION_KEY`.
-  - **Hashing de contraseñas y credenciales (`hashSecret` / `verifySecret`):** usa **`scrypt`** con sal aleatoria de 16 bytes (`scrypt:v1:...`) y comparación en tiempo constante (`timingSafeEqual`).
-  - **Búsquedas exactas sin texto plano (`createBlindIndex`):** genera índices ciegos con **HMAC-SHA256** sobre una subclave derivada vía HKDF.
-  - **Enmascaramiento en API/UI (`maskSensitive`):** oculta los valores sensibles dejando solo los últimos dígitos visibles cuando corresponda (`••••1234`).
-- **Configuración de `ENCRYPTION_KEY`:**
-  - Debe ser una clave hexadecimal de 32 bytes (64 caracteres hex).
-  - `node ports-manager.mjs create` y `node scripts/assign-ports.mjs` generan automáticamente una clave única por proyecto en `.env` y `backend/.env` (si ya existe, la preservan para no invalidar datos cifrados).
-  - Si necesitás generar una manualmente: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-  - **Nunca** versionar `.env` ni `ENCRYPTION_KEY`, ni exponerla en el frontend (no usar prefijo `VITE_`).
+- **App (Nginx + SPA + Proxy `/api`):** `http://localhost:8081`
+- **API directa:** `http://localhost:3003`
+- Los datos locales (`DB_DRIVER=json`) persisten en `./backend/data`.
 
-## Optimización de Tokens (Antigravity)
-- **Una tarea = una conversación nueva (`Ctrl+N`):** Evita arrastrar historial largo entre features o bugs distintos. Si una sesión crece mucho, usá `/compact`.
-- **Contexto quirúrgico (`@`):** Mencioná archivos o símbolos puntuales (ej. `@backend/src/health/health.controller.ts`) en vez de pedir revisar todo el proyecto.
-- **Modo según complejidad:** Usá modelos livianos/rápidos para cambios simples (estilos, textos, refactors chicos) y planificación profunda solo para arquitectura o debugging complejo.
-- **Exclusiones y reglas:** `.antigravityignore` excluye `node_modules/`, `dist/`, lockfiles y binarios; `.agents/rules/token-optimization.md` mantiene respuestas concisas y ediciones puntuales sin romper el *Prompt Caching*.
+## Despliegue Cloud y Base de Datos Dual (`JSON` / `PostgreSQL Neon`)
 
+El backend desacopla la persistencia detrás de `ICollectionStorage` (ver [ADR-0001](docs/adr/0001-persistencia-dual-json-postgres.md)):
+- **`DB_DRIVER=json`:** almacenamiento local atómico en `backend/data/*.json` para desarrollo y pruebas.
+- **`DB_DRIVER=postgres` (o `neon`):** `PostgresStorageService` persiste las colecciones cifradas en la tabla `ff_collections` (`JSONB`) con TLS y `enableChannelBinding` automático cuando `DATABASE_URL` incluye `channel_binding=require|prefer`.
+- **Migración opcional desde JSON local:** `npm --prefix backend run db:migrate-json`.
+- **Blueprints y hosting:** `backend/render.yaml` para Render (API Node 22) y `frontend/public/_headers` para Cloudflare Pages (`frontend/dist`).
+
+## Seguridad y Cifrado de Datos Sensibles
+
+- **`CryptoService` (`backend/src/common/security/crypto.service.ts`):**
+  - **AES-256-GCM (`enc:v1:...`):** cifrado autenticado en reposo con IV aleatorio único sobre saldos, identificadores (CBU/CVU/Alias), últimos 4 dígitos y límites de tarjetas, cuotas, obligaciones, ahorros, ciclos, movimientos y mensajes del asesor.
+  - **`scrypt` + `timingSafeEqual` (`scrypt:v1:...`):** hashing unidireccional de contraseñas.
+  - **Blind Index (`HMAC-SHA256` vía HKDF):** búsquedas exactas de `username` e `identifier` sin texto plano.
+  - **Enmascaramiento:** exposición segura en API y UI (`••••1234`), sin almacenar secretos ni saldos en `localStorage` ni en `VITE_*`.
+- **Generar `ENCRYPTION_KEY`:** `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+## Integración con GitHub (MCP)
+
+Este proyecto utiliza la skill `.agents/skills/github-sync/SKILL.md` y la regla `.agents/rules/github-mcp.md` para sincronización segura con `Amiber74/Flow_Finanzas`:
+- La configuración activa del servidor MCP `github` debe vivir únicamente en `~/.gemini/config/mcp_config.json` (referencia portable sin secretos en `.agents/mcp_config.example.json`).
+- `.agents/mcp_config.json`, `.env`, `backend/.env`, `frontend/.env` y `backend/data/*.json` están bloqueados en `.gitignore`, `.antigravityignore` y `scripts/check-push-safety.mjs`.

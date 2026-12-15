@@ -23,6 +23,9 @@ bkp/
 *.webp
 *.gif
 *.ico
+# Permitir capturas de referencias visuales para ui-ux-designer
+!docs/design-references/
+!docs/design-references/**
 *.pdf
 *.zip
 *.tar.gz
@@ -31,3 +34,6 @@ bkp/
 .git/
 .vscode/
 .idea/
+
+# Secretos locales MCP
+.agents/mcp_config.json

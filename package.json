@@ -1,0 +1,16 @@
+{
+  "name": "finanzas-flow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scripts de verificación y mantenimiento de Finanzas Flow (NestJS + Vue 3)",
+  "scripts": {
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:backend && npm run build:frontend",
+    "test:backend": "npm --prefix backend test",
+    "check:ui": "npm --prefix frontend run check:ui",
+    "safety-check": "node scripts/check-push-safety.mjs",
+    "ports": "node scripts/assign-ports.mjs",
+    "check": "npm run safety-check && npm run build:backend && npm run test:backend && npm run build:frontend"
+  }
+}

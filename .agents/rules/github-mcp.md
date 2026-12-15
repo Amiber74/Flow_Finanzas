@@ -1,0 +1,6 @@
+# Reglas de Sincronización con GitHub (MCP)
+
+- **Flujo MCP de GitHub desde el inicio:** Todo proyecto basado en este template puede pushear cambios desde la Fase 0 usando el servidor MCP `github` y la skill `github-sync`.
+- **Solicitud obligatoria del link del repositorio:** Al momento de pushear un proyecto (o siempre que `## Repositorio GitHub` en `progreso.md` diga `[Pendiente]` o no tenga URL), **solicita obligatoriamente al usuario el link del repositorio de GitHub** correspondiente al proyecto (`https://github.com/<owner>/<repo>` o `owner/repo`) y la rama destino (`main` por defecto) antes de ejecutar cualquier herramienta de escritura. Nunca reutilices ni adivines un repositorio de otro proyecto.
+- **Protección del Template base:** Si la carpeta activa es `Template/`, no ejecutes pushes ni escrituras remotas salvo confirmación explícita del usuario.
+- **Autorización y seguridad:** Confirma destino (`owner/repo`, rama, mensaje de commit y alcance) antes de pushear (salvo orden explícita en el mismo turno). Prohibido subir `.env`, `.env.local`, `.env.*.local`, `backend/.env`, `frontend/.env`, `.agents/mcp_config.json`, `backend/data/*.json`, `backend/data/*.tmp`, `bkp/`, `node_modules/`, `dist/`, `build/`, `coverage/`, `.vite/`, `*.log`, `*.tsbuildinfo`, valores reales de `ENCRYPTION_KEY` o tokens de GitHub.

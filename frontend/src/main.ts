@@ -1,5 +1,6 @@
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
+import { printDeveloperConsoleBanner } from '@/config/credits';
 import App from './App.vue';
 import router from './router';
 import './style.css';
@@ -10,3 +11,4 @@ app.use(createPinia());
 app.use(router);
 
 app.mount('#app');
+printDeveloperConsoleBanner();

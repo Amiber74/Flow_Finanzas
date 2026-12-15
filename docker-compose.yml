@@ -3,15 +3,24 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: ${COMPOSE_PROJECT_NAME:-template}-backend
+    container_name: ${COMPOSE_PROJECT_NAME:-finanzas-flow}-backend
     restart: unless-stopped
     environment:
       PORT: 3000
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
       DB_DRIVER: ${DB_DRIVER:-json}
+      DATABASE_URL: ${DATABASE_URL:-}
+      DATABASE_SSL: ${DATABASE_SSL:-}
+      PG_POOL_MAX: ${PG_POOL_MAX:-5}
       JSON_DB_PATH: /app/data
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      AUTH_ADMIN_USERNAME: ${AUTH_ADMIN_USERNAME:-admin}
+      AUTH_ADMIN_INITIAL_PASSWORD: ${AUTH_ADMIN_INITIAL_PASSWORD:-}
+      AUTH_TOKEN_TTL_HOURS: ${AUTH_TOKEN_TTL_HOURS:-12}
+      JWT_SECRET: ${JWT_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
     volumes:
       - ./backend/data:/app/data
     ports:
@@ -35,8 +44,8 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: ${DOCKER_VITE_API_URL:-}
-        VITE_APP_NAME: ${VITE_APP_NAME:-Template App}
-    container_name: ${COMPOSE_PROJECT_NAME:-template}-frontend
+        VITE_APP_NAME: ${VITE_APP_NAME:-Finanzas Flow}
+    container_name: ${COMPOSE_PROJECT_NAME:-finanzas-flow}-frontend
     restart: unless-stopped
     depends_on:
       backend:

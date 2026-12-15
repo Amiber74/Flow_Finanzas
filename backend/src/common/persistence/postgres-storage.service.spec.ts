@@ -74,6 +74,22 @@ describe('PostgresStorageService', () => {
     expect(mockPoolInstance.end).toHaveBeenCalledTimes(1);
   });
 
+  it('enables channel binding when DATABASE_URL specifies channel_binding=require', () => {
+    new PostgresStorageService(
+      makeConfig({
+        DB_DRIVER: 'postgres',
+        DATABASE_URL:
+          'postgresql://user:pass@ep-cool.us-east-2.aws.neon.tech/finanzas?sslmode=require&channel_binding=require',
+      }),
+    );
+
+    expect(Pool).toHaveBeenCalledWith(
+      expect.objectContaining({
+        enableChannelBinding: true,
+      }),
+    );
+  });
+
   it('reads empty or JSONB rows and performs atomic upsert normalized without .json suffix', async () => {
     const service = new PostgresStorageService(
       makeConfig({

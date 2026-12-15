@@ -24,3 +24,6 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local MCP config (may contain secrets/tokens)
+.agents/mcp_config.json
